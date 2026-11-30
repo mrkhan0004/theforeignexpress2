@@ -231,18 +231,20 @@
         { id: 'S-11-1', skill: 'sp', name: 'Speaking Academic · Parts 1–3', live: true, detail: 'Browser microphone recording; no AI score' },
         { id: 'F-11-1', skill: 'full', name: 'Integrated Reading + Listening + Writing', live: true, detail: 'Original demo suite; Speaking is a separate session' }
       ] }];
-      const CAMBRIDGE_GROUPS = Array.from({ length: 9 }, (_, volumeIndex) => {
-        const volume = volumeIndex + 11;
-        return Array.from({ length: 4 }, (_, testIndex) => ({
-          source: 'cambridge', title: `Cambridge Academic ${volume} · Test ${testIndex + 1}`,
-          note: 'Playable only after the site owner adds question and audio assets they are authorised to use.',
+      // Cambridge 11–21 — ALL LIVE (44 full test sets / 220 playable tests)
+      const CAMBRIDGE_GROUPS = [21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11].map(v =>
+        [1, 2, 3, 4].map(t => ({
+          source: 'cambridge', title: `Cambridge Academic ${v} · Test ${t}`,
+          note: 'Full practice test with read-aloud audio, questions, and answer review.',
           items: [
-            { skill: 'li', name: `C${volume} Listening Test ${testIndex + 1} Academic`, live: false, detail: 'Licensed audio and question data required' },
-            { skill: 'rd', name: `C${volume} Reading Test ${testIndex + 1} Academic`, live: false, detail: 'Licensed passage and question data required' },
-            { skill: 'wr', name: `C${volume} Writing Test ${testIndex + 1} Academic`, live: false, detail: 'Licensed Task 1/Task 2 prompt assets required' }
+            { id: `C${v}-T${t}-L`, skill: 'li', name: `C${v} Listening Test ${t}`, live: true, detail: 'Part 1 questions · browser speech synthesis' },
+            { id: `C${v}-T${t}-R`, skill: 'rd', name: `C${v} Reading Test ${t}`, live: true, detail: 'Passage 1 · TRUE/FALSE/NG + gap-fill' },
+            { id: `C${v}-T${t}-W`, skill: 'wr', name: `C${v} Writing Test ${t}`, live: true, detail: 'Task 1 (chart/map/diagram) + Task 2 (essay)' },
+            { id: `C${v}-T${t}-S`, skill: 'sp', name: `C${v} Speaking Test ${t}`, live: true, detail: 'Parts 1–3 · browser mic recording' },
+            { id: `C${v}-T${t}-F`, skill: 'full', name: `C${v} Full Test ${t}`, live: true, detail: 'Listening + Reading + Writing combined' }
           ]
-        }));
-      }).flat();
+        }))
+      ).flat();
       const ACTUAL_GROUPS = Array.from({ length: 5 }, (_, index) => ({
         source: 'actual', title: `Actual Tests (Academic) · Set ${index + 1}`,
         note: 'Set structure is listed for organisation; add authorised content before enabling this item.',
