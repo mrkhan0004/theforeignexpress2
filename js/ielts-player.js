@@ -165,9 +165,8 @@
       const options = optionsFor(question);
       body = `<div class="lp-options">${options.map((option, optionIndex) => `<button type="button" class="lp-option ${answer === optionIndex ? 'is-selected' : ''}" data-action="pick-answer" data-key="${key}" data-choice="${optionIndex}" aria-pressed="${answer === optionIndex}"><span class="lp-option-key">${String.fromCharCode(65 + optionIndex)}</span><span>${esc(option)}</span></button>`).join('')}</div>`;
     }
-    const hint = mode === 'practice' && question.hint ? `<button type="button" class="lp-tool" data-action="toggle-hint" aria-expanded="false">Show practice hint</button><div class="lp-hint" hidden>${esc(question.hint)}</div>` : '';
     const questionLabel = question.t === 'tf' ? 'TRUE / FALSE / NOT GIVEN' : question.t === 'fib' ? 'Type your answer' : 'Choose one answer';
-    return `<article class="lp-question-card" id="q-${key}"><span class="lp-question-title">${esc(question.q)}</span><p class="lp-question-note">${questionLabel}</p>${body}${hint}</article>`;
+    return `<article class="lp-question-card" id="q-${key}"><span class="lp-question-title">${esc(question.q)}</span><p class="lp-question-note">${questionLabel}</p>${body}</article>`;
   }
 
   function renderWritingTabs(section) {
@@ -632,10 +631,7 @@
       button.classList.toggle('is-active', highlighterOn);
       button.setAttribute('aria-pressed', String(highlighterOn));
     } else if (action === 'clear-highlights') clearHighlights();
-    else if (action === 'toggle-hint') {
-      const hint = button.nextElementSibling;
-      if (hint) { hint.hidden = !hint.hidden; button.setAttribute('aria-expanded', String(!hint.hidden)); button.textContent = hint.hidden ? 'Show practice hint' : 'Hide practice hint'; }
-    } else if (action === 'play-audio') playListening();
+    else if (action === 'play-audio') playListening();
     else if (action === 'pause-audio') pauseListening();
     else if (action === 'stop-audio') stopListening();
     else if (action === 'select-writing-task') selectWritingTask(button.dataset.task);
