@@ -21,25 +21,205 @@ questions:[
  {t:'fib',q:'9. Green roofs provide a habitat for insects and ______. (ONE WORD)',accept:['birds'],a:'birds',why:'Section B: "a habitat for insects and birds".',hint:'Which animals are mentioned along with insects?'},
  {t:'fib',q:'10. According to studies, what rises when buildings have living roofs? (ONE OR TWO WORDS)',accept:['property values','values','property value'],a:'property values',why:'Section C: "Property values … rise noticeably".',hint:'Something financial is mentioned at the end of Section C.'}]},
 
-'L11-1':{type:'listening',title:'Listening — City Library Orientation',mins:15,
+'L11-1':{type:'listening',title:'Listening — Central City Library & Campus Services (Full 4 Parts)',mins:30,
 chunks:[
- 'Good morning, and welcome to the Central City Library. My name is Daniel, and I will be guiding you through today\'s orientation for new members.',
- 'First, a little about membership. To borrow books, you will need a membership card, which you can collect from the front desk on the ground floor. Please bring one form of photo identification with you when you register.',
- 'The library is open Monday to Friday from nine in the morning until eight at night. On Saturdays we close earlier, at five, and the library is closed all day on Sundays.',
- 'Our collection is spread over three floors. Fiction is on the first floor, together with the children\'s section. The second floor holds journals, newspapers and the reference collection.',
- 'Now, a few rules. You may borrow up to six books at a time, and each book is issued for two weeks. If a book is returned late, a fine of fifty pence per day is charged to your account.',
- 'Finally, free Wi-Fi is available throughout the building. The password changes every month — simply ask at the front desk. If you need any help, look for our staff, who all wear red badges. Enjoy your visit!'],
+ 'Part 1. Good morning, and welcome to the Central City Library. My name is Daniel, and I will guide you through registration. To borrow books, collect your membership card from the front desk on the ground floor, and please bring one form of photo identification. We are open Monday to Friday from nine in the morning until eight at night, and on Saturdays we close at five. Fiction is on the first floor, while journals and newspapers are on the second floor. You may borrow up to six books for two weeks, with a late fine of fifty pence per day. Free Wi-Fi is available — ask at the front desk for the monthly password, and look for staff wearing red badges.',
+ 'Part 2. Now let us look at staff responsibilities and the library floor map. Our Head Librarian oversees new digital acquisitions, the Events Coordinator organises weekly author talks, the IT Officer maintains public computers and printing, the Archive Specialist manages rare local manuscripts, and the Volunteer Lead trains weekend student helpers. On the ground floor map, the Main Entrance opens onto the Central Lobby; directly to the north is the Information Desk, to the northeast is the Café Corner, to the east is the Quiet Study Wing, to the southeast is the Children Zone, and to the west is the Self-Checkout Hub.',
+ 'Part 3. Two students, Maya and Liam, are discussing their urban ecology fieldwork. Maya notes that rooftop gardens reduce summer cooling demand, permeable pavements prevent storm flooding, pocket parks improve mental wellbeing, bike lanes cut commuter emissions, and street trees filter fine dust. For their field study flow chart: first they select three city districts, next they install temperature sensors, then they record pedestrian counts, after that they interview local residents, and finally they publish an open-access report.',
+ 'Part 4. In today\'s lecture on urban water systems, remember that the nineteenth-century expansion was driven primarily by public health concerns rather than industrial demand, and modern smart meters were first trialled in residential districts. Looking at the city reservoir summary table: North Basin was built in 1924 with a capacity of 42 million litres; South Basin opened in 1968 using concrete lining; East Tank was upgraded in 2012 with solar pumps. In summary, modern water conservation relies on fixing underground leaks, installing greywater recycling in new apartments, and educating households to reduce peak evening usage.'
+],
+parts:[
+ {
+  label:'Part 1',
+  title:'Part 1 · Questions 1–10 — Library Registration Notes',
+  blocks:[
+   {
+    type:'notes-inline',
+    instruction:'Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.',
+    heading:'Central City Library — New Member Notes',
+    lines:[
+     '• Collect membership card at front desk on the {{0}} floor.',
+     '• Bring one form of {{1}} identification when registering.',
+     '• Monday–Friday closing time: {{2}} pm.',
+     '• Saturday closing time: {{3}} pm.',
+     '• Journals and newspapers are located on the {{4}} floor.',
+     '• Late fine: {{5}} pence per day.',
+     '• Maximum books borrowed at one time: {{6}}.',
+     '• Loan period for each book: {{7}} weeks.',
+     '• Ask at the front desk for the monthly {{8}} password.',
+     '• Staff who can help all wear {{9}} badges.'
+    ]
+   }
+  ]
+ },
+ {
+  label:'Part 2',
+  title:'Part 2 · Questions 11–20 — Staff Responsibilities & Ground Floor Map',
+  blocks:[
+   {
+    type:'matching-dnd',
+    instruction:'Questions 11–15: What responsibility does each staff member have? Drag the correct letter, A–G, into each box.',
+    poolTitle:'Staff Responsibilities',
+    options:[
+     {k:'A',text:'Manages rare local manuscripts'},
+     {k:'B',text:'Trains weekend student helpers'},
+     {k:'C',text:'Oversees new digital acquisitions'},
+     {k:'D',text:'Maintains public computers and printing'},
+     {k:'E',text:'Organises weekly author talks'},
+     {k:'F',text:'Handles inter-library book deliveries'},
+     {k:'G',text:'Supervises building security'}
+    ],
+    items:[
+     {qIndex:10,label:'11. Head Librarian'},
+     {qIndex:11,label:'12. Events Coordinator'},
+     {qIndex:12,label:'13. IT Officer'},
+     {qIndex:13,label:'14. Archive Specialist'},
+     {qIndex:14,label:'15. Volunteer Lead'}
+    ]
+   },
+   {
+    type:'map-dnd',
+    instruction:'Questions 16–20: Label the library ground floor map below. Drag the correct location label into each numbered box on the map.',
+    poolTitle:'Map Locations',
+    options:[
+     {k:'Information Desk',text:'Information Desk'},
+     {k:'Café Corner',text:'Café Corner'},
+     {k:'Quiet Study Wing',text:'Quiet Study Wing'},
+     {k:'Children Zone',text:'Children Zone'},
+     {k:'Self-Checkout Hub',text:'Self-Checkout Hub'},
+     {k:'Book Drop',text:'Book Drop'}
+    ],
+    slots:[
+     {qIndex:15,num:16,area:'North (Top Centre)'},
+     {qIndex:16,num:17,area:'Northeast (Top Right)'},
+     {qIndex:17,num:18,area:'East (Middle Right)'},
+     {qIndex:18,num:19,area:'Southeast (Bottom Right)'},
+     {qIndex:19,num:20,area:'West (Middle Left)'}
+    ]
+   }
+  ]
+ },
+ {
+  label:'Part 3',
+  title:'Part 3 · Questions 21–30 — Urban Ecology Fieldwork',
+  blocks:[
+   {
+    type:'matching-dnd',
+    instruction:'Questions 21–25: Match each urban feature with its main benefit. Drag the correct letter, A–G, into each box.',
+    poolTitle:'Ecological Benefits',
+    options:[
+     {k:'A',text:'Prevents storm flooding'},
+     {k:'B',text:'Filters fine dust from air'},
+     {k:'C',text:'Reduces summer cooling demand'},
+     {k:'D',text:'Cuts commuter emissions'},
+     {k:'E',text:'Improves mental wellbeing'},
+     {k:'F',text:'Increases soil salinity'},
+     {k:'G',text:'Blocks underground drainage'}
+    ],
+    items:[
+     {qIndex:20,label:'21. Rooftop gardens'},
+     {qIndex:21,label:'22. Permeable pavements'},
+     {qIndex:22,label:'23. Pocket parks'},
+     {qIndex:23,label:'24. Bike lanes'},
+     {qIndex:24,label:'25. Street trees'}
+    ]
+   },
+   {
+    type:'flowchart-dnd',
+    instruction:'Questions 26–30: Complete the field study flow chart. Drag the correct word or phrase into each step.',
+    poolTitle:'Flow-Chart Steps',
+    options:[
+     {k:'three city districts',text:'three city districts'},
+     {k:'temperature sensors',text:'temperature sensors'},
+     {k:'pedestrian counts',text:'pedestrian counts'},
+     {k:'local residents',text:'local residents'},
+     {k:'open-access report',text:'open-access report'},
+     {k:'satellite maps',text:'satellite maps'}
+    ],
+    steps:[
+     {qIndex:25,num:26,prefix:'Step 1: Select ',suffix:' for comparison.'},
+     {qIndex:26,num:27,prefix:'Step 2: Install ',suffix:' on test streets.'},
+     {qIndex:27,num:28,prefix:'Step 3: Record ',suffix:' during peak hours.'},
+     {qIndex:28,num:29,prefix:'Step 4: Interview ',suffix:' about shade & comfort.'},
+     {qIndex:29,num:30,prefix:'Step 5: Publish an ',suffix:' for city planners.'}
+    ]
+   }
+  ]
+ },
+ {
+  label:'Part 4',
+  title:'Part 4 · Questions 31–40 — Urban Water Systems Lecture',
+  blocks:[
+   {
+    type:'radio-mcq',
+    instruction:'Questions 31–32: Choose the correct letter, A, B or C.',
+    qIndices:[30,31]
+   },
+   {
+    type:'table-inline',
+    instruction:'Questions 33–36: Complete the table below. Write ONE WORD AND/OR A NUMBER for each answer.',
+    headers:['Reservoir','Year Built / Upgraded','Key Detail'],
+    rows:[
+     ['North Basin','{{32}}','Capacity of 42 million litres'],
+     ['South Basin','1968','Built using {{33}} lining'],
+     ['East Tank','{{34}}','Equipped with {{35}} pumps']
+    ]
+   },
+   {
+    type:'notes-inline',
+    instruction:'Questions 37–40: Complete the lecture summary. Write ONE WORD ONLY for each answer.',
+    heading:'Modern Water Conservation',
+    lines:[
+     '• Repairing underground {{36}} prevents major supply loss.',
+     '• New apartment buildings install {{37}} recycling systems.',
+     '• Educating {{38}} helps reduce peak {{39}} water usage.'
+    ]
+   }
+  ]
+ }
+],
 questions:[
- {t:'fib',q:'1. Membership card is collected from the front desk on the ______ floor.',accept:['ground'],a:'ground',why:'Chunk 2: "front desk on the ground floor".',hint:'Listen for the floor name in the membership part.'},
- {t:'fib',q:'2. Bring one form of ______ identification. (ONE WORD)',accept:['photo'],a:'photo',why:'Chunk 2: "one form of photo identification".',hint:'What type of ID is required?'},
- {t:'fib',q:'3. Monday–Friday closing time: ______ at night.',accept:['eight','8'],a:'eight',why:'Chunk 3: "until eight at night".',hint:'A number word in the opening hours.'},
- {t:'fib',q:'4. Saturday closing time: ______ .',accept:['five','5'],a:'five',why:'Chunk 3: "we close earlier, at five".',hint:'Earlier than eight.'},
- {t:'fib',q:'5. Journals and newspapers are on the ______ floor.',accept:['second','2nd'],a:'second',why:'Chunk 4: "The second floor holds journals, newspapers".',hint:'Third thing mentioned about floors.'},
- {t:'fib',q:'6. Late fine: ______ pence per day.',accept:['fifty','50'],a:'fifty',why:'Chunk 5: "a fine of fifty pence per day".',hint:'A money amount in the rules section.'},
- {t:'mcq',q:'7. How many books may a member borrow at a time?',opts:['Four','Five','Six','Eight'],a:2,why:'Chunk 5: "up to six books at a time".',hint:'Listen to the borrowing rules.'},
- {t:'mcq',q:'8. How long is each loan period?',opts:['One week','Two weeks','Three weeks','One month'],a:1,why:'Chunk 5: "each book is issued for two weeks".',hint:'Right after the number of books.'},
- {t:'mcq',q:'9. Where do members get the monthly Wi-Fi password?',opts:['The website','The front desk','Security staff','The noticeboard'],a:1,why:'Chunk 6: "simply ask at the front desk".',hint:'Last chunk explains Wi-Fi.'},
- {t:'mcq',q:'10. Library staff who can help are identified by…',opts:['blue lanyards','red badges','green jackets','name tags only'],a:1,why:'Chunk 6: "our staff, who all wear red badges".',hint:'What colour item is mentioned at the very end?'}]},
+ {t:'fib',q:'1. Membership card is collected from the front desk on the ______ floor.',accept:['ground'],a:'ground',why:'Front desk on the ground floor.'},
+ {t:'fib',q:'2. Bring one form of ______ identification.',accept:['photo'],a:'photo',why:'One form of photo identification.'},
+ {t:'fib',q:'3. Monday–Friday closing time: ______ pm.',accept:['8','eight'],a:'8',why:'Open until eight at night.'},
+ {t:'fib',q:'4. Saturday closing time: ______ pm.',accept:['5','five'],a:'5',why:'On Saturdays we close at five.'},
+ {t:'fib',q:'5. Journals and newspapers are on the ______ floor.',accept:['second','2nd'],a:'second',why:'Second floor holds journals and newspapers.'},
+ {t:'fib',q:'6. Late fine: ______ pence per day.',accept:['50','fifty'],a:'50',why:'Fine of fifty pence per day.'},
+ {t:'fib',q:'7. Maximum books borrowed at one time: ______.',accept:['6','six'],a:'6',why:'Borrow up to six books at a time.'},
+ {t:'fib',q:'8. Loan period for each book: ______ weeks.',accept:['2','two'],a:'2',why:'Issued for two weeks.'},
+ {t:'fib',q:'9. Ask at the front desk for the monthly ______ password.',accept:['Wi-Fi','WiFi','wifi'],a:'Wi-Fi',why:'Free Wi-Fi monthly password.'},
+ {t:'fib',q:'10. Staff who can help all wear ______ badges.',accept:['red'],a:'red',why:'Staff wearing red badges.'},
+ {t:'fib',q:'11. Head Librarian responsibility:',accept:['C'],a:'C',why:'Head Librarian oversees new digital acquisitions (C).'},
+ {t:'fib',q:'12. Events Coordinator responsibility:',accept:['E'],a:'E',why:'Events Coordinator organises weekly author talks (E).'},
+ {t:'fib',q:'13. IT Officer responsibility:',accept:['D'],a:'D',why:'IT Officer maintains public computers and printing (D).'},
+ {t:'fib',q:'14. Archive Specialist responsibility:',accept:['A'],a:'A',why:'Archive Specialist manages rare local manuscripts (A).'},
+ {t:'fib',q:'15. Volunteer Lead responsibility:',accept:['B'],a:'B',why:'Volunteer Lead trains weekend student helpers (B).'},
+ {t:'fib',q:'16. Map North (Top Centre):',accept:['Information Desk'],a:'Information Desk',why:'Directly to the north is the Information Desk.'},
+ {t:'fib',q:'17. Map Northeast (Top Right):',accept:['Café Corner','Cafe Corner'],a:'Café Corner',why:'To the northeast is the Café Corner.'},
+ {t:'fib',q:'18. Map East (Middle Right):',accept:['Quiet Study Wing'],a:'Quiet Study Wing',why:'To the east is the Quiet Study Wing.'},
+ {t:'fib',q:'19. Map Southeast (Bottom Right):',accept:['Children Zone'],a:'Children Zone',why:'To the southeast is the Children Zone.'},
+ {t:'fib',q:'20. Map West (Middle Left):',accept:['Self-Checkout Hub'],a:'Self-Checkout Hub',why:'To the west is the Self-Checkout Hub.'},
+ {t:'fib',q:'21. Rooftop gardens benefit:',accept:['C'],a:'C',why:'Reduces summer cooling demand (C).'},
+ {t:'fib',q:'22. Permeable pavements benefit:',accept:['A'],a:'A',why:'Prevents storm flooding (A).'},
+ {t:'fib',q:'23. Pocket parks benefit:',accept:['E'],a:'E',why:'Improves mental wellbeing (E).'},
+ {t:'fib',q:'24. Bike lanes benefit:',accept:['D'],a:'D',why:'Cuts commuter emissions (D).'},
+ {t:'fib',q:'25. Street trees benefit:',accept:['B'],a:'B',why:'Filters fine dust from air (B).'},
+ {t:'fib',q:'26. Flow chart Step 1:',accept:['three city districts'],a:'three city districts',why:'First they select three city districts.'},
+ {t:'fib',q:'27. Flow chart Step 2:',accept:['temperature sensors'],a:'temperature sensors',why:'Next they install temperature sensors.'},
+ {t:'fib',q:'28. Flow chart Step 3:',accept:['pedestrian counts'],a:'pedestrian counts',why:'Then they record pedestrian counts.'},
+ {t:'fib',q:'29. Flow chart Step 4:',accept:['local residents'],a:'local residents',why:'After that they interview local residents.'},
+ {t:'fib',q:'30. Flow chart Step 5:',accept:['open-access report'],a:'open-access report',why:'Finally they publish an open-access report.'},
+ {t:'mcq',q:'31. What primarily drove nineteenth-century water system expansion?',opts:['Industrial factory demand','Public health concerns','Agricultural irrigation'],a:1,why:'Driven primarily by public health concerns rather than industrial demand.'},
+ {t:'mcq',q:'32. Where were modern smart meters first trialled?',opts:['Commercial office towers','Residential districts','Rural farms'],a:1,why:'Modern smart meters were first trialled in residential districts.'},
+ {t:'fib',q:'33. North Basin year built:',accept:['1924'],a:'1924',why:'North Basin was built in 1924.'},
+ {t:'fib',q:'34. South Basin lining material:',accept:['concrete'],a:'concrete',why:'South Basin opened in 1968 using concrete lining.'},
+ {t:'fib',q:'35. East Tank year upgraded:',accept:['2012'],a:'2012',why:'East Tank was upgraded in 2012.'},
+ {t:'fib',q:'36. East Tank pump type:',accept:['solar'],a:'solar',why:'Upgraded with solar pumps.'},
+ {t:'fib',q:'37. Repairing underground ______ prevents major supply loss.',accept:['leaks'],a:'leaks',why:'Relies on fixing underground leaks.'},
+ {t:'fib',q:'38. New apartments install ______ recycling systems.',accept:['greywater'],a:'greywater',why:'Installing greywater recycling in new apartments.'},
+ {t:'fib',q:'39. Educating ______ helps reduce usage.',accept:['households'],a:'households',why:'Educating households.'},
+ {t:'fib',q:'40. Helps reduce peak ______ water usage.',accept:['evening'],a:'evening',why:'Reduce peak evening usage.'}
+]},
 
 'W11-1':{type:'writing',title:'Writing — Academic Tasks 1 & 2',mins:60,
 tasks:[

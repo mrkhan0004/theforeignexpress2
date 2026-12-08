@@ -97,3 +97,88 @@
 @media(prefers-reduced-motion:reduce){.lp-timer.low,.lp-mic-status.is-recording .lp-mic-dot{animation:none!important}.lp-tool,.lp-option,.lp-control-btn,.lp-record-btn,.lp-qchip{transition:none!important}}
 .lp-library-card{align-items:center;gap:18px}.lp-library-main{display:flex;align-items:flex-start;gap:12px;min-width:0}.lp-library-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;background:#e0effe;color:#003498;font-size:14px;font-weight:900}.lp-library-main b{font-size:13px;color:#0a1c3d}.lp-library-main p{font-size:11px;color:#5a6e87;line-height:1.6;margin:5px 0}.lp-library-main small{font-size:9px;color:#5a6e87}.lp-library-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lp-library-actions .rv-btn{font-size:10px;white-space:nowrap}.lp-exam-link{font-size:10px;font-weight:900;color:#003498;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 @media(max-width:700px){.lp-library-card{align-items:stretch;flex-direction:column}.lp-library-actions{justify-content:flex-start}}
+
+/* Inspera-style IELTS Listening Interface */
+.lp-listening-shell{position:relative;max-width:1120px;margin:0 auto;padding:22px clamp(14px,2.4vw,30px) 36px;min-height:calc(100vh - 140px)}
+.lp-audio-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#002570;color:#bae6fd;font-size:10px;font-weight:800;border-radius:4px}
+.lp-audio-pill.is-playing{background:#0284c7;color:#fff}
+.lp-audio-gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,28,61,.62);backdrop-filter:blur(4px);padding:20px}
+.lp-audio-gate-card{max-width:480px;width:100%;background:#fff;border:1px solid #dce6f2;padding:28px 26px;box-shadow:0 24px 60px rgba(10,28,61,.28);text-align:center}
+.lp-audio-gate-card h2{font-family:Manrope,sans-serif;font-size:22px;color:#0a1c3d;margin:0 0 12px;letter-spacing:-.03em}
+.lp-audio-gate-card p{font-size:13px;line-height:1.7;color:#3b4e68;margin:0 0 22px}
+.lp-play-gate-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#003498;color:#fff;border:0;padding:12px 28px;font-size:13px;font-weight:900;cursor:pointer;transition:background .18s}
+.lp-play-gate-btn:hover{background:#0096fa}
+
+.lp-part-header{background:#fff;border:1px solid #e1eaf5;padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lp-part-header h2{font-family:Manrope,sans-serif;font-size:20px;margin:0;color:#0a1c3d;letter-spacing:-.03em}
+.lp-block-card{background:#fff;border:1px solid #e1eaf5;padding:20px;margin-bottom:16px}
+.lp-block-inst{font-size:12px;font-weight:700;color:#003498;background:#eef6ff;border-left:3px solid #0096fa;padding:10px 12px;margin:0 0 16px;line-height:1.6}
+.lp-notes-box{background:#f8fafc;border:1px solid #e1eaf5;padding:16px 18px}
+.lp-notes-box h3{font-size:14px;color:#0a1c3d;margin:0 0 12px}
+.lp-notes-line{font-size:13px;line-height:2.1;color:#1e293b;margin:4px 0}
+.lp-inline-input{display:inline-block;width:135px;min-width:95px;border:1px solid #94a3b8;background:#fff;padding:3px 8px;margin:0 4px;font:inherit;font-size:12px;font-weight:700;color:#0a1c3d;text-align:center;outline:none;vertical-align:baseline}
+.lp-inline-input:focus{border-color:#0096fa;box-shadow:0 0 0 2px rgba(0,150,250,.22)}
+.lp-inline-input::placeholder{color:#94a3b8;font-weight:600}
+
+/* Drag and Drop Layout */
+.lp-dnd-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:20px;align-items:start}
+.lp-dnd-targets{display:grid;gap:10px}
+.lp-dnd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e1eaf5}
+.lp-dnd-label{font-size:13px;font-weight:600;color:#0a1c3d}
+.lp-dropzone{min-width:140px;min-height:36px;padding:5px 10px;border:1.5px dashed #94a3b8;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:800;color:#64748b;cursor:pointer;transition:border-color .15s,background .15s}
+.lp-dropzone.is-over{border-color:#0096fa;background:#e0effe;color:#003498}
+.lp-dropzone.is-filled{border-style:solid;border-color:#003498;background:#eef6ff;color:#003498}
+.lp-drop-clear{border:0;background:transparent;color:#64748b;font-size:13px;font-weight:900;cursor:pointer;padding:0 2px;line-height:1}
+.lp-drop-clear:hover{color:#dc2626}
+.lp-dnd-pool{background:#f8fafc;border:1px solid #e1eaf5;padding:14px}
+.lp-dnd-pool-title{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#475569;margin:0 0 10px}
+.lp-dnd-chips{display:grid;gap:8px}
+.lp-drag-chip{padding:9px 11px;background:#fff;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#0a1c3d;cursor:grab;user-select:none;transition:border-color .15s,background .15s,transform .12s}
+.lp-drag-chip:hover{border-color:#0096fa;background:#f0f9ff}
+.lp-drag-chip.is-picked{border-color:#003498;background:#e0effe;box-shadow:0 0 0 2px rgba(0,52,152,.18)}
+.lp-drag-chip b{color:#003498;margin-right:6px}
+
+/* Visual Map Layout */
+.lp-map-board{position:relative;background:#f1f5f9;border:2px solid #cbd5e1;padding:18px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(78px,auto));gap:12px}
+.lp-map-cell{background:#fff;border:1px solid #cbd5e1;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.lp-map-cell.is-landmark{background:#e2e8f0;border-style:solid;font-size:11px;font-weight:800;color:#334155}
+.lp-map-cell small{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase}
+
+/* Vertical Flow-Chart */
+.lp-flowchart{display:grid;gap:0}
+.lp-flow-step{background:#f8fafc;border:1px solid #cbd5e1;padding:13px 16px;font-size:13px;color:#0a1c3d;line-height:1.8}
+.lp-flow-arrow{text-align:center;font-size:16px;font-weight:900;color:#0096fa;line-height:1.3;padding:2px 0}
+
+/* Radio MCQ */
+.lp-radio-card{padding:14px 0;border-top:1px solid #e1eaf5}
+.lp-radio-card:first-of-type{border-top:0;padding-top:0}
+.lp-radio-q{font-size:13px;font-weight:800;color:#0a1c3d;margin:0 0 10px}
+.lp-radio-list{display:grid;gap:7px}
+.lp-radio-opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #dce6f2;background:#fff;font-size:12px;color:#1e293b;cursor:pointer}
+.lp-radio-opt:hover{background:#f0f9ff;border-color:#93c5fd}
+.lp-radio-opt.is-selected{background:#eef6ff;border-color:#003498;color:#003498;font-weight:700}
+.lp-radio-opt input{accent-color:#003498;margin:0}
+
+/* Inspera 4-Part Bottom Bar */
+.lp-part-bar{position:sticky;bottom:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -4px 16px rgba(10,28,61,.06);flex-wrap:wrap}
+.lp-part-groups{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.lp-part-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:11px;font-weight:800;cursor:pointer}
+.lp-part-pill:hover{border-color:#0096fa;color:#003498}
+.lp-part-active-group{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#eef6ff;border:1px solid #93c5fd;flex-wrap:wrap}
+.lp-part-active-label{font-size:11px;font-weight:900;color:#003498;margin-right:4px}
+.lp-bar-arrows{display:flex;align-items:center;gap:6px}
+.lp-arrow-btn{width:36px;height:34px;border:1px solid #cbd5e1;background:#fff;color:#0a1c3d;font-size:14px;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.lp-arrow-btn:hover:not(:disabled){background:#003498;color:#fff;border-color:#003498}
+.lp-arrow-btn:disabled{opacity:.35;cursor:not-allowed}
+.lp-arrow-btn.is-submit{background:#003498;color:#fff;border-color:#003498;width:auto;padding:0 12px;gap:5px;display:inline-flex}
+.lp-arrow-btn.is-submit:hover{background:#0096fa;border-color:#0096fa}
+
+/* Click Next to Continue & Answer Review */
+.lp-continue-card{max-width:560px;margin:40px auto;background:#fff;border:1px solid #dce6f2;padding:32px 26px;text-align:center}
+.lp-continue-card h2{font-family:Manrope,sans-serif;font-size:24px;color:#0a1c3d;margin:0 0 10px}
+.lp-continue-card p{font-size:13px;color:#4b627d;margin:0 0 22px;line-height:1.7}
+.lp-review-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+.lp-review-table th,.lp-review-table td{border:1px solid #e1eaf5;padding:8px 10px;text-align:left;vertical-align:top}
+.lp-review-table th{background:#f0f6fd;color:#0a1c3d;font-weight:900;font-size:11px}
+.lp-review-ok{color:#15803d;font-weight:800}.lp-review-bad{color:#dc2626;font-weight:800}
+@media(max-width:780px){.lp-dnd-grid{grid-template-columns:minmax(0,1fr)}.lp-map-board{grid-template-columns:1fr 1fr}}
