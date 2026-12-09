@@ -214,8 +214,8 @@ footer a:hover{color:var(--rv-lime);transform:translateX(2px)}
 html { width: 100%; overflow-x: clip; }
 body { width: 100%; max-width: 100%; overflow-x: clip; }
 .container, .rv-shell {
-  width: min(100% - 40px, 1240px);
-  max-width: 1240px;
+  width: min(92vw, 1680px);
+  max-width: 1680px;
   margin-inline: auto;
   padding-inline: 0;
 }
