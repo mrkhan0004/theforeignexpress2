@@ -40,6 +40,7 @@
   let audioPlaying = false;
   let audioStarted = false;
   let audioFinished = false;
+  let currentUtterance = null;
   let activeListeningPart = 0;
   let activeListeningQuestion = 0;
   let pickedDragVal = null;
@@ -86,6 +87,7 @@
   }
 
   function loadSection(index) {
+    stopListening();
     clearInterval(sectionTimer);
     clearInterval(speakingClock);
     speakingClock = null;
@@ -582,6 +584,28 @@
     jumpToListeningQuestion(targetPart, nextQ);
   }
 
+  function splitSpeechSegments(chunks) {
+    const out = [];
+    (chunks || []).forEach(chunk => {
+      const text = String(chunk || '').trim();
+      if (!text) return;
+      const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+      sentences.forEach(s => {
+        const clean = s.trim();
+        if (!clean) return;
+        if (clean.length <= 180) {
+          out.push(clean);
+        } else {
+          clean.split(/,\s+|;\s+/).forEach(part => {
+            const p = part.trim();
+            if (p) out.push(p);
+          });
+        }
+      });
+    });
+    return out;
+  }
+
   function playListening() {
     const section = current();
     audioStarted = true;
@@ -595,24 +619,39 @@
       return;
     }
     if (audioPlaying) return;
-    audioReplays += 1;
-    let chunkIndex = 0;
+    const segments = splitSpeechSegments(section.chunks);
+    if (!segments.length) {
+      audioFinished = true;
+      if (pill) { pill.textContent = 'Audio finished'; pill.classList.remove('is-playing'); }
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+    } catch (_) {}
+    let segIndex = 0;
     audioPlaying = true;
-    audioPaused = false;
     if (pill) { pill.textContent = 'Audio playing'; pill.classList.add('is-playing'); }
     const step = () => {
-      if (!audioPlaying || chunkIndex >= section.chunks.length) {
+      if (!audioPlaying || segIndex >= segments.length) {
         audioPlaying = false;
         audioFinished = true;
+        currentUtterance = null;
         if (pill) { pill.textContent = 'Audio finished'; pill.classList.remove('is-playing'); }
         return;
       }
-      const utterance = new SpeechSynthesisUtterance(section.chunks[chunkIndex]);
+      const utterance = new SpeechSynthesisUtterance(segments[segIndex]);
       utterance.lang = 'en-US';
       utterance.rate = 0.92;
-      utterance.onend = () => { chunkIndex += 1; step(); };
+      currentUtterance = utterance;
+      utterance.onend = () => {
+        if (!audioPlaying) return;
+        segIndex += 1;
+        step();
+      };
       utterance.onerror = () => {
         audioPlaying = false;
+        currentUtterance = null;
         if (pill) { pill.textContent = 'Audio stopped'; pill.classList.remove('is-playing'); }
       };
       window.speechSynthesis.speak(utterance);
@@ -622,8 +661,10 @@
 
   function stopListening() {
     audioPlaying = false;
-    audioPaused = false;
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    currentUtterance = null;
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
   }
 
 
