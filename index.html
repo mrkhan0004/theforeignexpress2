@@ -12,6 +12,25 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/visual-refresh.css">
   <link rel="stylesheet" href="css/roveia-theme.css">
+  <style>
+    .rv-hero-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+    .rv-hl-pill{display:flex;align-items:center;gap:10px;padding:11px 13px;background:rgba(255,255,255,.92);border:1px solid #dce6f2;border-radius:14px;box-shadow:0 8px 20px rgba(10,28,61,.05)}
+    .rv-hl-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:900;flex-shrink:0;background:linear-gradient(135deg,#003498,#0096fa);color:#fff}
+    .rv-hl-pill b{display:block;font-size:12.5px;color:#0a1c3d;line-height:1.25}
+    .rv-hl-pill small{font-size:11px;color:#5a6e87}
+    .rv-hero-right-stack{display:grid;gap:14px}
+    .rv-hero-banner-card{position:relative;border-radius:20px;overflow:hidden;height:190px;box-shadow:0 18px 40px rgba(0,52,152,.16);border:1px solid rgba(255,255,255,.7)}
+    .rv-hero-banner-card img{width:100%;height:100%;object-fit:cover;display:block}
+    .rv-hero-banner-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,28,61,.12) 0%,rgba(10,28,61,.78) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px;color:#fff}
+    .rv-hero-banner-overlay span{font-size:10px;font-weight:900;letter-spacing:.12em;color:#7dd3fc;text-transform:uppercase}
+    .rv-hero-banner-overlay b{font-size:15px;font-family:Manrope,sans-serif;margin-top:3px}
+    .rv-hero-enquiry{background:#fff;border:1px solid #dce6f2;border-radius:20px;padding:20px 22px;box-shadow:0 20px 45px rgba(10,28,61,.1)}
+    .rv-hero-enquiry .rv-form-head{margin-bottom:12px}
+    .rv-hero-enquiry .rv-form-head h3{font-size:19px;margin:4px 0}
+    .rv-hero-enquiry .field{margin-bottom:9px}
+    .rv-hero-enquiry .inp{padding:9px 11px;font-size:12.5px}
+    @media(max-width:640px){.rv-hero-highlights{grid-template-columns:1fr}}
+  </style>
   <link rel="icon" type="image/png" href="fevicon.png">
   <link rel="apple-touch-icon" href="fevicon.png">
 </head>
@@ -29,16 +48,37 @@
             <a class="rv-btn rv-btn-dark" href="diagnostic.html">Start your free diagnostic <span aria-hidden="true">↗</span></a>
             <a class="rv-link-arrow" href="study-abroad.html">Explore study abroad <span aria-hidden="true">→</span></a>
           </div>
-          <div class="rv-hero-proof">
-            <div class="rv-proof-avatars" aria-hidden="true"><span>S</span><span>A</span><span>R</span><span>+</span></div>
-            <div><b>Preparation meets planning.</b><small>IELTS tools, destinations and next steps in one place.</small></div>
+          <div class="rv-hero-highlights">
+            <div class="rv-hl-pill"><span class="rv-hl-ico">🎓</span><div><b>850+ Partner Universities</b><small>UK, Canada, Germany, Ireland &amp; more</small></div></div>
+            <div class="rv-hl-pill"><span class="rv-hl-ico">Aa</span><div><b>Computer-Based IELTS</b><small>Official Inspera-style mock tests</small></div></div>
+            <div class="rv-hl-pill"><span class="rv-hl-ico">✈</span><div><b>97% Visa Success</b><small>SOP, scholarships &amp; end-to-end filing</small></div></div>
+            <div class="rv-hl-pill"><span class="rv-hl-ico">💬</span><div><b>Direct Counsellor Reply</b><small>Fast guidance on WhatsApp &amp; email</small></div></div>
           </div>
         </div>
-        <div class="rv-hero-visual" data-reveal data-reveal-delay="120">
-          <div class="rv-photo-main"><img src="assets/images/campus-students.jpg" alt="Students walking together on a university campus" fetchpriority="high"><span class="rv-photo-shade"></span></div>
-          <div class="rv-visual-label"><span class="rv-label-icon">✳</span><div><small>YOUR NEXT CHAPTER</small><b>Made clearer, one step at a time.</b></div></div>
-          <div class="rv-visual-note"><span class="rv-note-icon">↗</span><div><b>From practice to possibility</b><small>Plan • Prepare • Apply</small></div></div>
-          <span class="rv-hero-orbit rv-orbit-one"></span><span class="rv-hero-orbit rv-orbit-two"></span>
+        <div class="rv-hero-right-stack" data-reveal data-reveal-delay="120">
+          <div class="rv-hero-banner-card">
+            <img src="assets/images/campus-students.jpg" alt="Students walking together on a university campus" fetchpriority="high">
+            <div class="rv-hero-banner-overlay">
+              <span>GLOBAL ADMISSIONS 2026–2027</span>
+              <b>Plan · Prepare for IELTS · Apply to Top Campuses</b>
+            </div>
+          </div>
+          <form class="rv-hero-enquiry" id="heroEnquiryForm" onsubmit="submitLead('hero');return false">
+            <div class="rv-form-head"><span>QUICK ENQUIRY</span><span class="rv-form-spark">✳</span><h3>Get Free IELTS &amp; Study Abroad Guidance</h3><p>Submit your details to connect with our team directly.</p></div>
+            <div class="rv-form-row">
+              <div class="field"><label for="hfName">Full name*</label><input class="inp" id="hfName" name="name" autocomplete="name" placeholder="Your full name" required></div>
+              <div class="field"><label for="hfEmail">Email address*</label><input class="inp" id="hfEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" required></div>
+            </div>
+            <div class="rv-form-row">
+              <div class="field"><label for="hfPhone">WhatsApp / phone*</label><input class="inp" id="hfPhone" name="phone" autocomplete="tel" placeholder="+91 ..." required></div>
+              <div class="field"><label for="hfCountry">Target destination</label><select class="inp" id="hfCountry" name="country"><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>Ireland</option><option>Australia</option><option>Dubai (UAE)</option><option>Italy</option><option>Not decided yet</option></select></div>
+            </div>
+            <div class="rv-form-row">
+              <div class="field"><label for="hfBand">Current IELTS band</label><select class="inp" id="hfBand" name="band"><option>Not taken yet</option><option>Below 5.5</option><option>5.5 – 6.0</option><option>6.5</option><option>7.0+</option></select></div>
+              <div class="field"><label for="hfMsg">Preferred course / query</label><input class="inp" id="hfMsg" name="message" placeholder="e.g. MSc Data Science / IELTS"></div>
+            </div>
+            <button class="rv-btn rv-btn-lime rv-btn-full" id="heroEnqBtn" type="submit">Submit Enquiry <span>↗</span></button>
+          </form>
         </div>
       </div>
       <div class="rv-hero-bottom"><div class="rv-shell rv-hero-bottom-inner"><span>YOUR JOURNEY, CONNECTED</span><span class="rv-hero-bottom-line"></span><span>IELTS <b>·</b> ADMISSIONS <b>·</b> SCHOLARSHIPS <b>·</b> VISA SUPPORT</span></div></div>
@@ -159,14 +199,14 @@
       <div class="rv-cta-photo"><img src="assets/images/library-study.jpg" alt="Students studying together in a modern university library" loading="lazy"><span></span></div>
       <div class="rv-shell rv-cta-grid">
         <div class="rv-cta-copy" data-reveal><p class="rv-eyebrow rv-eyebrow-light">THE NEXT STEP IS YOURS</p><h2>Let's turn your<br>plans into <span>progress.</span></h2><p>Share a few details and start mapping out a practical IELTS and study-abroad journey.</p><div class="rv-cta-points"><span>✓ A clearer starting point</span><span>✓ Tools to explore your options</span><span>✓ A more organised next step</span></div></div>
-        <form class="rv-lead-card" onsubmit="submitLead();return false" data-reveal data-reveal-delay="120">
-          <div class="rv-form-head"><span>GET STARTED</span><span class="rv-form-spark">✳</span><h3>Let's map your next step.</h3><p>Share your details to save a study-planning request in this demo.</p></div>
+        <form class="rv-lead-card" onsubmit="submitLead('cta');return false" data-reveal data-reveal-delay="120">
+          <div class="rv-form-head"><span>GET STARTED</span><span class="rv-form-spark">✳</span><h3>Let's map your next step.</h3><p>Share your details to send an enquiry to our admissions team.</p></div>
           <div class="rv-form-row"><div class="field"><label for="lfName">Full name*</label><input class="inp" id="lfName" name="name" autocomplete="name" placeholder="Your full name" required></div><div class="field"><label for="lfEmail">Email address*</label><input class="inp" id="lfEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" required></div></div>
           <div class="rv-form-row"><div class="field"><label for="lfPhone">WhatsApp / phone</label><input class="inp" id="lfPhone" name="phone" autocomplete="tel" placeholder="+91 ..."></div><div class="field"><label for="lfCountry">Target destination</label><select class="inp" id="lfCountry" name="country"><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>Ireland</option><option>Australia</option><option>Dubai (UAE)</option><option>Italy</option><option>Not decided yet</option></select></div></div>
           <div class="field"><label for="lfBand">Current IELTS band</label><select class="inp" id="lfBand" name="band"><option>Not taken yet</option><option>Below 5.5</option><option>5.5 – 6.0</option><option>6.5</option><option>7.0+</option></select></div>
           <label class="check rv-terms"><input type="checkbox" id="lfAgree" required> <span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span></label>
-          <button class="rv-btn rv-btn-lime rv-btn-full" type="submit">Save my study-planning request <span>↗</span></button>
-          <small class="rv-demo-note">Demo behaviour: this form saves locally in your browser. It does not send email or contact a backend.</small>
+          <button class="rv-btn rv-btn-lime rv-btn-full" id="ctaEnqBtn" type="submit">Send my enquiry <span>↗</span></button>
+          <small class="rv-demo-note">Sent directly to our admissions team &amp; saved in your session.</small>
         </form>
       </div>
     </section>
@@ -175,21 +215,37 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="js/app.js"></script>
   <script>
-    function submitLead(){
-      const name=document.getElementById('lfName').value.trim();
-      const email=document.getElementById('lfEmail').value.trim();
-      if(!name||!email){FE.toast('Please fill your name and email.');return;}
-      if(!document.getElementById('lfAgree').checked){FE.toast('Please accept the terms to continue.');return;}
-      FE.saveLead('Homepage study planning',{
-        name,email,phone:document.getElementById('lfPhone').value.trim(),
-        country:document.getElementById('lfCountry').value,band:document.getElementById('lfBand').value
-      });
-      FE.toast('Thanks, '+name.split(' ')[0]+' — your request has been saved in this browser demo.');
-      document.querySelector('.rv-lead-card button[type="submit"]').textContent='Request saved ✓';
+    async function submitLead(which){
+      const isHero = which === 'hero';
+      const p = isHero ? 'hf' : 'lf';
+      const name = document.getElementById(p + 'Name').value.trim();
+      const email = document.getElementById(p + 'Email').value.trim();
+      if(!name || !email){ FE.toast('Please fill your name and email.'); return; }
+      if(!isHero && !document.getElementById('lfAgree').checked){ FE.toast('Please accept the terms to continue.'); return; }
+      const btn = document.getElementById(isHero ? 'heroEnqBtn' : 'ctaEnqBtn');
+      const oldText = btn ? btn.textContent : '';
+      if(btn){ btn.disabled = true; btn.textContent = 'Sending enquiry...'; }
+      const payload = {
+        name,
+        email,
+        phone: document.getElementById(p + 'Phone').value.trim(),
+        country: document.getElementById(p + 'Country').value,
+        band: document.getElementById(p + 'Band').value,
+        message: isHero ? (document.getElementById('hfMsg').value.trim() || 'First-page quick enquiry') : 'Homepage bottom CTA enquiry',
+        source: isHero ? 'Homepage Hero Enquiry' : 'Homepage CTA Enquiry'
+      };
+      const res = await FE.sendInquiryEmail(payload);
+      if(btn){ btn.disabled = false; btn.textContent = res.emailed ? 'Enquiry sent ✓' : 'Saved ✓'; }
+      if(res.emailed){
+        FE.toast('Thanks, ' + name.split(' ')[0] + ' — your enquiry has been sent to Faraz.ali.900@gmail.com!');
+      } else {
+        FE.toast('Enquiry saved! Opening email fallback if needed.');
+        setTimeout(() => { btn.textContent = oldText; }, 3000);
+      }
     }
     FE.renderHero('heroTitle');
     FE.renderDests('homeDest');
-    FE.renderStories('homeStories',3);
+    FE.renderStories('homeStories',6);
     FE.renderFAQs('faqHome');
   </script>
   <script src="js/roveia-motion.js"></script>

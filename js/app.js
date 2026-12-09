@@ -3,7 +3,7 @@
    Mini-backend over localStorage: DB, Auth, Admin, Chrome, Data
 ============================================================ */
 const FE = (function(){
-  const K={u:'fe_users',l:'fe_leads',r:'fe_results',s:'fe_session',a:'fe_admin',set:'fe_settings',p:'fe_progress',ap:'fe_apps',sd:'fe_seeded'};
+  const K={u:'fe_users',l:'fe_leads',r:'fe_results',s:'fe_session',a:'fe_admin',set:'fe_settings',p:'fe_progress',ap:'fe_apps',sd:'fe_seeded',st:'fe_stories'};
   const R=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return (v===null||v===undefined)?d:v}catch(e){return d}};
   const W=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -148,6 +148,68 @@ const FE = (function(){
   function moveApp(i,stage){const a=R(K.ap,{});const e=(me()||{}).email;if(!e)return;a[e]=a[e]||[];if(a[e][i]){a[e][i].stage=stage;W(K.ap,a)}}
   function addApp(item){const a=R(K.ap,{});const e=(me()||{}).email;if(!e)return;a[e]=a[e]||[];a[e].push(Object.assign({stage:'drafting'},item));W(K.ap,a)}
   function delUser(email){W(K.u,users().filter(x=>x.email!==email));if(R(K.s,null)===email)localStorage.removeItem(K.s)}
+
+  /* ---------- DYNAMIC STUDENT STORIES & INQUIRY EMAIL ---------- */
+  function stories(){
+    const saved=R(K.st,null);
+    return Array.isArray(saved)&&saved.length?saved:STORIES.slice();
+  }
+  function saveStories(list){W(K.st,Array.isArray(list)?list:[]);}
+  function addStory(item){
+    const list=stories();
+    const name=String(item&&item.n||'').trim();
+    if(!name)return{ok:false,msg:'Student name is required'};
+    const initials=String(item.i||'').trim()||name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    list.unshift({i:initials,n:name,r:String(item.r||'').trim(),t:String(item.t||'').trim(),updatedAt:Date.now()});
+    saveStories(list);
+    return{ok:true,list};
+  }
+  function updateStory(index,patch){
+    const list=stories();
+    if(!list[index])return{ok:false,msg:'Record not found'};
+    list[index]=Object.assign({},list[index],patch,{updatedAt:Date.now()});
+    saveStories(list);
+    return{ok:true,list};
+  }
+  function delStory(index){
+    const list=stories().filter((_,idx)=>idx!==index);
+    saveStories(list);
+    return{ok:true,list};
+  }
+  async function sendInquiryEmail(payload){
+    const data={
+      name:String(payload&&payload.name||'').trim(),
+      email:String(payload&&payload.email||'').trim(),
+      phone:String(payload&&payload.phone||'').trim(),
+      country:String(payload&&payload.country||'').trim(),
+      band:String(payload&&payload.band||'').trim(),
+      message:String(payload&&payload.message||'').trim(),
+      source:String(payload&&payload.source||'Homepage Enquiry')
+    };
+    saveLead(data.source,data);
+    try{
+      const res=await fetch('https://formsubmit.co/ajax/Faraz.ali.900@gmail.com',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({
+          _subject:'New Inquiry — The Foreign Express ('+(data.name||'Student')+')',
+          _template:'table',
+          _captcha:'false',
+          Name:data.name,
+          Email:data.email,
+          Phone:data.phone||'Not provided',
+          Destination:data.country||'Not decided',
+          IELTS_Band:data.band||'Not taken',
+          Source:data.source,
+          Notes:data.message||'Enquiry from website first page'
+        })
+      });
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      return{ok:true,emailed:true};
+    }catch(err){
+      return{ok:true,emailed:false,error:String(err&&err.message||err)};
+    }
+  }
 
   /* ---------- IELTS PERMISSIONS, GRANULAR RBAC & ENROLLMENT ---------- */
   function inferTestMeta(testId, meta){
@@ -676,8 +738,8 @@ const FE = (function(){
       const href=d.n==='United States'?'study-abroad.html':`country.html?c=${encodeURIComponent(d.k)}`;
       return `<a class="dest" href="${href}" aria-label="Explore ${esc(d.n)}"><div class="dest-image"><img src="${src}" alt="A view representing ${esc(d.n)}" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="dest-flag" aria-hidden="true">${d.f}</span></div><div class="db"><h4>${esc(d.n)}</h4><div class="meta">${esc(d.u)} · ${esc(d.t)}</div><span class="pill">✈ ${esc(d.p)}</span></div></a>`;
     }).join('');}
-  function renderStories(id,limit){const el=document.getElementById(id);if(!el)return;const list=limit?STORIES.slice(0,limit):STORIES;
-    el.innerHTML=list.map(s=>`<div class="story"><div class="q">"</div><p>${s.t}</p><div class="who"><div class="avat">${s.i}</div><div><b>${s.n}</b><span>${s.r}</span></div></div></div>`).join('');}
+  function renderStories(id,limit){const el=document.getElementById(id);if(!el)return;const all=stories();const list=limit?all.slice(0,limit):all;
+    el.innerHTML=list.map(s=>`<div class="story"><div class="q">"</div><p>${esc(s.t)}</p><div class="who"><div class="avat">${esc(s.i)}</div><div><b>${esc(s.n)}</b><span>${esc(s.r)}</span></div></div></div>`).join('');}
   function renderFAQs(id){const el=document.getElementById(id);if(!el)return;
     el.innerHTML=FAQS.map(f=>`<details class="acc"><summary>${f[0]}</summary><div class="ab">${f[1]}</div></details>`).join('');}
   function renderStats(id){const el=document.getElementById(id);if(!el)return;const s=settings();
@@ -729,6 +791,7 @@ const FE = (function(){
 
   return{settings,saveSettings,me,users,register,login,logout,requireAuth,updateProfile,isAdmin,adminLogin,adminLogout,
     leads,saveLead,updateLead,delLead,results,addResult,delResult,progress,setProgress,apps,moveApp,addApp,delUser,
+    stories,saveStories,addStory,updateStory,delStory,sendInquiryEmail,
     hasIeltsAccess,getUserPermissions,setGranularIeltsPermission,inferTestMeta,grantIeltsPermission,revokeIeltsPermission,updateUser,changePermissionPass,enrollStudentByAdmin,
     unlockByRazorpay,requestStaffPermission,showStaffContactModal,submitStaffRequestFromModal,promptEnrollmentDetails,
     submitEnrollPrompt,completeSimulatedPayment,startRazorpayPayment,renderIeltsGateHtml,

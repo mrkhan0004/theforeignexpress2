@@ -37,6 +37,7 @@ function panel(){
     <a onclick="aTab('ld',this)">👥 Leads (CRM)</a>
     <a onclick="aTab('ielts',this)">🎓 IELTS Permissions</a>
     <a onclick="aTab('us',this)">🧑‍🎓 Users</a>
+    <a onclick="aTab('stories',this)">🌟 Student Results</a>
     <a onclick="aTab('rs',this)">📝 Test Results</a>
     <a onclick="aTab('st',this)">⚙ Site Settings</a>
     <a onclick="FE.adminLogout()">🚪 Logout Admin</a>
@@ -167,6 +168,26 @@ function renderA(k){
       <button class="btn btn-n btn-sm" style="padding:4px 8px;font-size:11px" onclick="modalEditStudent('${FE.esc(x.email)}')">✏️ Edit</button>
       <button class="btn btn-red btn-sm" style="padding:4px 8px;font-size:11px" onclick="if(confirm('Delete user?')){FE.delUser('${x.email}');renderA('us');FE.toast('User deleted')}">✕</button>
     </td></tr>`).join('')}</table>`;
+  }
+
+  if(k==='stories'){
+    const list=FE.stories();
+    m.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div><h3 style="color:var(--navy);margin:0">🌟 Student Results &amp; Dynamic Updates</h3><small style="color:var(--muted)">Changes here update the Student Perspectives section on the homepage dynamically.</small></div>
+      <button class="btn btn-o btn-sm" onclick="modalStoryForm(-1)">➕ Add Student Update</button>
+    </div>
+    <table><thead><tr><th>Initials</th><th>Student Name</th><th>Score / University / Update</th><th>Quote</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${list.map((s,idx)=>`<tr>
+      <td><span class="pill" style="background:#e0effe;color:#003498;font-weight:900">${FE.esc(s.i)}</span></td>
+      <td><b>${FE.esc(s.n)}</b></td>
+      <td>${FE.esc(s.r)}</td>
+      <td style="max-width:340px;font-size:12px;color:var(--muted)">${FE.esc(s.t)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn btn-n btn-sm" style="padding:4px 9px;font-size:11px;margin-right:4px" onclick="modalStoryForm(${idx})">✏️ Edit</button>
+        <button class="btn btn-red btn-sm" style="padding:4px 8px;font-size:11px" onclick="if(confirm('Remove ${FE.esc(s.n)}?')){FE.delStory(${idx});renderA('stories');FE.toast('Student update removed')}">✕</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table>`;
   }
 
   if(k==='rs'){
@@ -311,6 +332,42 @@ function doSaveGranular(email){
   } else {
     FE.toast('❌ ' + res.msg);
   }
+}
+
+function modalStoryForm(idx){
+  const list=FE.stories();
+  const s=idx>=0&&list[idx]?list[idx]:{i:'',n:'',r:'',t:''};
+  holder.innerHTML=`<div class="modal-bg show"><div class="modal" style="max-width:480px;border-radius:18px;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="pill" style="background:#e0effe;color:var(--navy);font-weight:800;font-size:11px">${idx>=0?'EDIT STUDENT RESULT':'NEW STUDENT RESULT'}</span>
+      <button style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--muted)" onclick="closeAdminModal()">✕</button>
+    </div>
+    <h3 style="color:var(--navy);font-size:19px;margin-bottom:12px">${idx>=0?'Update Student Details':'Add Recent Student Achievement'}</h3>
+    <div class="grid-2" style="gap:10px">
+      <div class="field"><label>Student Name*</label><input class="inp" id="stName" value="${FE.esc(s.n)}" placeholder="e.g. Priya Sharma"></div>
+      <div class="field"><label>Initials (2 letters)</label><input class="inp" id="stInit" value="${FE.esc(s.i)}" placeholder="PS" maxlength="3"></div>
+    </div>
+    <div class="field"><label>Score / University / Country*</label><input class="inp" id="stResult" value="${FE.esc(s.r)}" placeholder="Band 6.0 → 7.5 · University of Leeds, UK"></div>
+    <div class="field"><label>Student Feedback / Recent Update*</label><textarea class="inp" id="stQuote" rows="3" placeholder="Short quote or admission milestone...">${FE.esc(s.t)}</textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <button class="btn btn-out" onclick="closeAdminModal()">Cancel</button>
+      <button class="btn btn-o" onclick="doSaveStory(${idx})">${idx>=0?'Save Changes':'Add to Homepage'}</button>
+    </div>
+  </div></div>`;
+}
+
+function doSaveStory(idx){
+  const n=(document.getElementById('stName')||{}).value.trim();
+  const i=(document.getElementById('stInit')||{}).value.trim();
+  const r=(document.getElementById('stResult')||{}).value.trim();
+  const t=(document.getElementById('stQuote')||{}).value.trim();
+  if(!n||!r||!t){FE.toast('⚠ Please fill Name, Score/University, and Feedback');return;}
+  const initials=i||n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  if(idx>=0) FE.updateStory(idx,{i:initials,n,r,t});
+  else FE.addStory({i:initials,n,r,t});
+  closeAdminModal();
+  FE.toast('✅ Student details updated!');
+  renderA('stories');
 }
 
 function modalGrant(email, name){ modalManageAccess(email, name); }
