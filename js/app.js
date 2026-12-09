@@ -708,7 +708,7 @@ const FE = (function(){
       <div><h5>STUDY ABROAD</h5>${Object.keys(COUNTRIES).map(k=>`<a href="country.html?c=${k}">Study in ${COUNTRIES[k].short}</a>`).join('')}<a href="universities.html">Find universities</a><a href="scholarships.html">Scholarships</a></div>
       <div><h5>IELTS TOOLS</h5><a href="diagnostic.html">AI Diagnostic</a><a href="tests.html">Mock Tests</a><a href="writing-checker.html">Writing Checker</a><a href="speaking-ai.html">Speaking Practice</a><a href="study-plan.html">Study Plan</a></div>
       <div><h5>DISCOVER</h5><a href="about.html">About us</a><a href="stories.html">Student stories</a><a href="blog.html">Resources</a><a href="contact.html">Contact</a></div>
-      <div><h5>INFORMATION</h5><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a><a href="pricing.html">Pricing</a><a href="admin.html">Admin demo</a></div>
+      <div><h5>INFORMATION</h5><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a><a href="pricing.html">Pricing</a><a href="admin.html">Admin Login</a></div>
       </div></div><div class="fbot"><div class="container">© 2026 The Foreign Express. All rights reserved. <span style="margin-left:10px">Learning tools and planning resources for your global journey.</span></div></div></footer>`;}
   }
 
