@@ -7,7 +7,6 @@
 
   const params = new URLSearchParams(window.location.search);
   const testId = params.get('id') || '';
-  const mode = params.get('mode') === 'exam' ? 'exam' : 'practice';
   const test = FE_TESTS[testId];
   const root = document.getElementById('teRoot');
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -21,8 +20,8 @@
     return;
   }
 
-  if (typeof FE !== 'undefined' && FE.hasIeltsAccess && !FE.hasIeltsAccess()) {
-    root.innerHTML = FE.renderIeltsGateHtml();
+  if (typeof FE !== 'undefined' && FE.hasIeltsAccess && !FE.hasIeltsAccess(null, testId)) {
+    root.innerHTML = FE.renderIeltsGateHtml(testId);
     return;
   }
 
@@ -35,7 +34,6 @@
   let currentSection = 0;
   let sectionSeconds = sections[0].mins * 60;
   let sectionTimer = null;
-  let pausedTimer = false;
   let highlighterOn = false;
   let audioPlaying = false;
   let audioStarted = false;
@@ -43,6 +41,8 @@
   let currentUtterance = null;
   let activeListeningPart = 0;
   let activeListeningQuestion = 0;
+  let activeReadingPart = 0;
+  let activeReadingQuestion = 0;
   let pickedDragVal = null;
   let activeWriteTask = 'w1';
   let activeSpeakingPart = 0;
@@ -75,14 +75,18 @@
   const currentPart = () => (current().parts || [])[activeSpeakingPart];
 
   function intro() {
+    const readingOverride = sections.length === 1 && sections[0].type === 'reading' ? Math.max(60, Number(test.mins) || 60) : test.mins;
     root.innerHTML = `<section class="lp-intro">
-      <p class="lp-eyebrow">THE FOREIGN EXPRESS · ACADEMIC PRACTICE</p>
-      <h1>${esc(test.name)}<br><span>Practise with a clear split-screen layout.</span></h1>
-      <p class="lp-intro-copy">Work in the left and right panes on desktop, move through questions, use the timer and save text answers locally in this browser. On smaller screens, the panes stack vertically.</p>
-      <div class="lp-mode-row"><span class="lp-mode-chip">${mode === 'exam' ? 'EXAM-STYLE TIMER' : 'PRACTICE MODE'}</span><span class="lp-mode-chip">ACADEMIC ONLY</span><span class="lp-mode-chip">${sections.length} SECTION${sections.length === 1 ? '' : 'S'}</span><span class="lp-mode-chip">${test.mins} MINUTES</span></div>
-      <div class="lp-section-list">${sections.map((section, index) => `<div class="lp-section-preview"><b>${String(index + 1).padStart(2, '0')} · ${esc(section.title)}</b><small>${section.mins} min · ${totalQuestions(section)} ${section.type === 'speaking' ? 'prompts' : section.type === 'writing' ? 'tasks' : 'questions'}</small></div>`).join('')}</div>
+      <p class="lp-eyebrow">THE FOREIGN EXPRESS · ACADEMIC IELTS</p>
+      <h1>${esc(test.name)}<br><span>Full IELTS split-screen simulation.</span></h1>
+      <p class="lp-intro-copy">Work in the left and right panes on desktop, move through all parts using the bottom navigator, and view your score and answer key immediately upon submission.</p>
+      <div class="lp-mode-row"><span class="lp-mode-chip">EXAM TIMER</span><span class="lp-mode-chip">ACADEMIC ONLY</span><span class="lp-mode-chip">${sections.length} SECTION${sections.length === 1 ? '' : 'S'}</span><span class="lp-mode-chip">${readingOverride} MINUTES</span></div>
+      <div class="lp-section-list">${sections.map((section, index) => {
+        const mins = section.type === 'reading' ? Math.max(60, Number(section.mins) || 60) : section.mins;
+        return `<div class="lp-section-preview"><b>${String(index + 1).padStart(2, '0')} · ${esc(section.title)}</b><small>${mins} min · ${totalQuestions(section)} ${section.type === 'speaking' ? 'prompts' : section.type === 'writing' ? 'tasks' : 'questions'}</small></div>`;
+      }).join('')}</div>
       <div class="lp-disclaimer">This build contains original sample material, not licensed Cambridge test papers. Listening uses browser text-to-speech for the bundled sample script rather than an official audio recording. Writing and speaking are not automatically AI-scored.</div>
-      <div class="lp-intro-actions"><button class="rv-btn rv-btn-dark" type="button" data-action="begin-test">Start practice ↗</button><a class="rv-link-arrow" href="ielts.html#library">Back to test library →</a></div>
+      <div class="lp-intro-actions"><button class="rv-btn rv-btn-dark" type="button" data-action="begin-test">Start test ↗</button><a class="rv-link-arrow" href="ielts.html#library">Back to test library →</a></div>
     </section>`;
   }
 
@@ -98,42 +102,44 @@
     }
     stopTracks();
     currentSection = index;
-    sectionSeconds = current().mins * 60;
-    pausedTimer = false;
+    const sec = current();
+    sectionSeconds = sec.type === 'reading' ? Math.max(60, Number(sec.mins) || 60) * 60 : (sec.mins || 30) * 60;
     audioPlaying = false;
     audioStarted = false;
     audioFinished = false;
     activeListeningPart = 0;
     activeListeningQuestion = 0;
+    activeReadingPart = 0;
+    activeReadingQuestion = 0;
     pickedDragVal = null;
     highlighterOn = false;
     activeWriteTask = 'w1';
     activeSpeakingPart = 0;
     const section = current();
     const singleColumnListening = section.type === 'listening';
+    const isReading = section.type === 'reading';
     const panes = renderPanes(section);
     const splitMarkup = singleColumnListening
       ? `<div class="lp-listening-shell" id="listeningShell">${panes.left}${panes.right}</div>`
-      : `<div class="lp-split-screen"><section class="lp-pane lp-pane-left" id="srcPane">${panes.left}</section><section class="lp-pane lp-pane-right" id="qPane">${panes.right}</section></div>`;
+      : `<div class="lp-split-screen${isReading ? ' lp-reading-compact' : ''}"><section class="lp-pane lp-pane-left" id="srcPane">${panes.left}</section><section class="lp-pane lp-pane-right" id="qPane">${panes.right}</section></div>`;
     const showSectionTimer = section.type !== 'speaking';
     const audioBadge = singleColumnListening ? '<span class="lp-audio-pill" id="audioStatusPill">Audio ready</span>' : '';
-    const submitLabel = singleColumnListening ? 'Finish' : (index === sections.length - 1 ? 'Finish section' : 'Submit & continue');
+    const submitLabel = (singleColumnListening || isReading) ? 'Finish' : (index === sections.length - 1 ? 'Finish section' : 'Submit & continue');
     const submitAction = singleColumnListening ? 'open-continue-screen' : 'submit-section';
     root.innerHTML = `<div class="lp-topbar">
         <div class="lp-topbar-title"><small>THE FOREIGN EXPRESS · ACADEMIC TEST PLAYER</small><strong>${esc(test.name)} · ${index + 1}/${sections.length} — ${esc(section.title)}</strong></div>
-        <div class="lp-topbar-controls"><span class="lp-mode-label">${mode === 'exam' ? 'EXAM MODE' : 'PRACTICE'}</span>${audioBadge}${showSectionTimer ? `<span class="lp-timer" id="teTimer">${formatTime(sectionSeconds)}</span>` : ''}
-          ${mode === 'practice' && showSectionTimer && !singleColumnListening ? '<button class="lp-control-btn" type="button" data-action="toggle-pause">Pause timer</button>' : ''}
+        <div class="lp-topbar-controls">${audioBadge}${showSectionTimer ? `<span class="lp-timer" id="teTimer">${formatTime(sectionSeconds)}</span>` : ''}
           <button class="lp-control-btn" type="button" data-action="${submitAction}">${submitLabel}</button>
           <a class="lp-control-btn lp-danger" href="ielts.html#library">Exit</a>
         </div>
       </div>
       ${splitMarkup}
-      <nav class="${singleColumnListening ? 'lp-part-bar' : 'lp-question-nav'}" id="qNav" aria-label="Question navigation"></nav>`;
+      <nav class="${(singleColumnListening || isReading) ? 'lp-part-bar' : 'lp-question-nav'}" id="qNav" aria-label="Question navigation"></nav>`;
 
-    if (section.type === 'reading') {
+    if (isReading) {
       attachHighlight();
-      renderQuestionNav(section);
-    } else if (section.type === 'listening') {
+      renderListeningPartBar(section);
+    } else if (singleColumnListening) {
       renderListeningPartBar(section);
     } else if (section.type === 'writing') {
       refreshWordCount();
@@ -147,11 +153,7 @@
 
   function renderPanes(section) {
     if (section.type === 'reading') {
-      const left = `<p class="lp-pane-kicker">Academic Reading · Passage</p><h2>${esc(section.title)}</h2>
-        <div class="lp-tool-row"><button type="button" class="lp-tool" data-action="toggle-highlighter" id="hlBtn" aria-pressed="false">Highlight: off</button><button type="button" class="lp-tool" data-action="clear-highlights">Clear highlights</button></div>
-        <div class="lp-passage" id="passage">${section.passage}</div>`;
-      const right = `<p class="lp-pane-kicker">Answer sheet</p><h2>Read and answer</h2><p class="lp-muted">Select one option or enter the missing word. Use the question navigator at the bottom to jump through the test.</p>${section.questions.map((question, qIndex) => renderQuestion(question, qIndex)).join('')}`;
-      return { left, right };
+      return { left: renderReadingPassagePane(section), right: renderReadingBody(section) };
     }
     if (section.type === 'listening') {
       return { left: renderListeningAudioGate(), right: renderListeningBody(section) };
@@ -208,8 +210,7 @@
     return `<p class="lp-pane-kicker">Academic Speaking · Examiner side</p><h2>${esc(part.title)}</h2>
       <div class="lp-part-tabs" role="tablist" aria-label="Speaking parts">${section.parts.map((item, index) => `<button type="button" class="lp-part-tab" role="tab" data-action="select-speaking-part" data-part="${index}" aria-selected="${index === activeSpeakingPart}">${esc(item.label)}</button>`).join('')}</div>
       ${cue}<p class="lp-muted">Use the prompts below to structure your answer. These are original practice prompts, not official test questions.</p>
-      <ol class="lp-prompt-list">${part.questions.map(question => `<li>${esc(question)}</li>`).join('')}</ol>
-      <div class="lp-tool-row"><button type="button" class="lp-tool" data-action="read-speaking-prompts">▶ Read prompts aloud</button></div>`;
+      <ol class="lp-prompt-list">${part.questions.map(question => `<li>${esc(question)}</li>`).join('')}</ol>`;
   }
 
   function renderSpeakingRecorder(section) {
@@ -232,7 +233,6 @@
     clearInterval(sectionTimer);
     updateSectionClock();
     sectionTimer = setInterval(() => {
-      if (pausedTimer) return;
       sectionSeconds = Math.max(0, sectionSeconds - 1);
       updateSectionClock();
       if (sectionSeconds <= 0) {
@@ -290,13 +290,6 @@
     }).join('')}<span class="lp-muted" style="margin-left:auto">${answeredCount}/${section.questions.length} answered</span>`;
   }
 
-  function startTimerPause() {
-    pausedTimer = !pausedTimer;
-    const button = root.querySelector('[data-action="toggle-pause"]');
-    if (button) button.textContent = pausedTimer ? 'Resume timer' : 'Pause timer';
-    showToast(pausedTimer ? 'Practice timer paused.' : 'Practice timer resumed.');
-  }
-
   function pickAnswer(key, choice) {
     answers[key] = Number(choice);
     saveDraft();
@@ -311,7 +304,8 @@
         button.setAttribute('aria-pressed', String(selected));
       });
     }
-    renderQuestionNav(section);
+    if (section.type === 'reading' || section.type === 'listening') renderListeningPartBar(section);
+    else renderQuestionNav(section);
   }
 
   function attachHighlight() {
@@ -352,13 +346,13 @@
           const re = /\{\{(\d+)\}\}/g;
           while ((m = re.exec(cell)) !== null) set.add(Number(m[1]));
         }));
-      } else if (block.type === 'matching-dnd' && Array.isArray(block.items)) {
+      } else if ((block.type === 'matching-dnd' || block.type === 'matching-headings-dnd') && Array.isArray(block.items)) {
         block.items.forEach(item => set.add(item.qIndex));
       } else if (block.type === 'map-dnd' && Array.isArray(block.slots)) {
         block.slots.forEach(slot => set.add(slot.qIndex));
       } else if (block.type === 'flowchart-dnd' && Array.isArray(block.steps)) {
         block.steps.forEach(step => set.add(step.qIndex));
-      } else if (block.type === 'radio-mcq' && Array.isArray(block.qIndices)) {
+      } else if ((block.type === 'radio-mcq' || block.type === 'tf-list' || block.type === 'mcq-two') && Array.isArray(block.qIndices)) {
         block.qIndices.forEach(qi => set.add(qi));
       }
     });
@@ -371,13 +365,15 @@
       return section.parts.map((part, idx) => ({
         label: part.label || `Part ${idx + 1}`,
         title: part.title || `Part ${idx + 1}`,
+        passage: part.passage || section.passage || '',
         blocks: part.blocks || [],
         qIndices: listeningPartIndices(part, section.questions.length)
       }));
     }
     return [{
       label: 'Part 1',
-      title: section.title || 'Listening',
+      title: section.title || 'Section',
+      passage: section.passage || '',
       blocks: [{ type: 'legacy-list' }],
       qIndices: section.questions.map((_, i) => i)
     }];
@@ -435,11 +431,25 @@
       const body = (block.rows || []).map(row => `<tr>${row.map(cell => `<td>${renderInlinePlaceholders(cell)}</td>`).join('')}</tr>`).join('');
       return `<section class="lp-block-card">${inst}<table class="lp-table"><thead>${head}</thead><tbody>${body}</tbody></table></section>`;
     }
-    if (block.type === 'matching-dnd') {
+    if (block.type === 'matching-dnd' || block.type === 'matching-headings-dnd') {
       const items = block.items || [];
       const used = new Set(items.map(it => answers[`${currentSection}-${it.qIndex}`]).filter(Boolean));
       const rows = items.map(it => `<div class="lp-dnd-row"><span class="lp-dnd-label">${esc(it.label)}</span>${renderDropzone(it.qIndex, 'Drop')}</div>`).join('');
       return `<section class="lp-block-card">${inst}<div class="lp-dnd-grid"><div class="lp-dnd-targets">${rows}</div>${renderDndPool(block, used)}</div></section>`;
+    }
+    if (block.type === 'tf-list') {
+      const cards = (block.qIndices || []).map(qi => section.questions[qi] ? renderQuestion(section.questions[qi], qi) : '').join('');
+      return `<section class="lp-block-card">${inst}${cards}</section>`;
+    }
+    if (block.type === 'mcq-two') {
+      const qIndices = block.qIndices || [];
+      const keysAttr = qIndices.map(qi => `${currentSection}-${qi}`).join(',');
+      const selected = qIndices.map(qi => answers[`${currentSection}-${qi}`]).filter(Boolean);
+      const optsHtml = (block.options || []).map(opt => {
+        const isSel = selected.includes(opt.k);
+        return `<label class="lp-mcq-two-opt ${isSel ? 'is-selected' : ''}"><input type="checkbox" value="${esc(opt.k)}" data-mcq-two-keys="${keysAttr}" ${isSel ? 'checked' : ''}><span><strong>${esc(opt.k)}.</strong> ${esc(opt.text)}</span></label>`;
+      }).join('');
+      return `<section class="lp-block-card" id="q-${currentSection}-${qIndices[0]}">${inst}<div class="lp-mcq-two-card"><p class="lp-question-note">Selected ${selected.length} of 2</p><div class="lp-mcq-two-list">${optsHtml}</div></div></section>`;
     }
     if (block.type === 'map-dnd') {
       const slots = block.slots || [];
@@ -496,6 +506,27 @@
     return '';
   }
 
+  function renderReadingPassagePane(section) {
+    const parts = listeningParts(section);
+    if (activeReadingPart >= parts.length) activeReadingPart = 0;
+    const part = parts[activeReadingPart];
+    const passageHtml = String(part.passage || section.passage || '').replace(/\{\{slot:(\d+)\}\}/g, (_, idxStr) => {
+      const qi = Number(idxStr);
+      return `<span class="lp-passage-slot">${renderDropzone(qi, `Q${qi + 1}`)}</span>`;
+    });
+    return `<p class="lp-pane-kicker">Academic Reading · ${esc(part.label)}</p><h2>${esc(part.title)}</h2>
+      <div class="lp-tool-row"><button type="button" class="lp-tool" data-action="toggle-highlighter" id="hlBtn" aria-pressed="${highlighterOn}">Highlight: ${highlighterOn ? 'on' : 'off'}</button><button type="button" class="lp-tool" data-action="clear-highlights">Clear highlights</button></div>
+      <div class="lp-passage" id="passage">${passageHtml}</div>`;
+  }
+
+  function renderReadingBody(section) {
+    const parts = listeningParts(section);
+    if (activeReadingPart >= parts.length) activeReadingPart = 0;
+    const part = parts[activeReadingPart];
+    const blocksHtml = (part.blocks || []).map(block => renderListeningBlock(section, block)).join('');
+    return `<p class="lp-pane-kicker">Questions · ${esc(part.label)}</p><h2>${esc(part.label)} Questions</h2>${blocksHtml}`;
+  }
+
   function renderListeningBody(section) {
     const parts = listeningParts(section);
     if (activeListeningPart >= parts.length) activeListeningPart = 0;
@@ -506,7 +537,10 @@
 
   function renderListeningPartBar(section) {
     const nav = document.getElementById('qNav');
-    if (!nav || section.type !== 'listening') return;
+    if (!nav || (section.type !== 'listening' && section.type !== 'reading')) return;
+    const isReading = section.type === 'reading';
+    const activePart = isReading ? activeReadingPart : activeListeningPart;
+    const activeQ = isReading ? activeReadingQuestion : activeListeningQuestion;
     const parts = listeningParts(section);
     const groupsHtml = parts.map((part, pIdx) => {
       const qList = part.qIndices || [];
@@ -515,10 +549,10 @@
         return v !== undefined && v !== null && String(v).trim() !== '';
       };
       const done = qList.filter(isFilled).length;
-      if (pIdx === activeListeningPart) {
+      if (pIdx === activePart) {
         const chips = qList.map(qi => {
           const isAns = isFilled(qi);
-          const isCur = qi === activeListeningQuestion;
+          const isCur = qi === activeQ;
           return `<button type="button" class="lp-qnum ${isAns ? 'is-answered' : ''} ${isCur ? 'is-current' : ''}" data-action="jump-listening-q" data-part="${pIdx}" data-question="${qi}">${qi + 1}</button>`;
         }).join('');
         return `<div class="lp-part-active-group"><span class="lp-part-active-label">${esc(part.label)}</span>${chips}</div>`;
@@ -528,7 +562,7 @@
     const arrowsHtml = `<div class="lp-bar-arrows">
       <button type="button" class="lp-arrow-btn" data-action="prev-listening-q" aria-label="Previous question">←</button>
       <button type="button" class="lp-arrow-btn" data-action="next-listening-q" aria-label="Next question">→</button>
-      <button type="button" class="lp-arrow-btn is-submit" data-action="open-continue-screen" aria-label="Finish Listening">✓</button>
+      <button type="button" class="lp-arrow-btn is-submit" data-action="${isReading ? 'submit-section' : 'open-continue-screen'}" aria-label="Finish section">✓</button>
     </div>`;
     nav.innerHTML = `<div class="lp-part-groups">${groupsHtml}</div>${arrowsHtml}`;
   }
@@ -548,18 +582,35 @@
 
   function refreshListeningView() {
     const section = current();
-    const shell = document.getElementById('listeningShell');
-    if (!shell || section.type !== 'listening') return;
-    shell.innerHTML = `${renderListeningAudioGate()}${renderListeningBody(section)}`;
-    renderListeningPartBar(section);
+    if (section.type === 'listening') {
+      const shell = document.getElementById('listeningShell');
+      if (!shell) return;
+      shell.innerHTML = `${renderListeningAudioGate()}${renderListeningBody(section)}`;
+      renderListeningPartBar(section);
+    } else if (section.type === 'reading') {
+      const srcPane = document.getElementById('srcPane');
+      const qPane = document.getElementById('qPane');
+      if (srcPane) srcPane.innerHTML = renderReadingPassagePane(section);
+      if (qPane) qPane.innerHTML = renderReadingBody(section);
+      attachHighlight();
+      renderListeningPartBar(section);
+    }
   }
 
   function jumpToListeningQuestion(partIdx, qIndex) {
     const section = current();
+    const isReading = section.type === 'reading';
     const parts = listeningParts(section);
-    const partChanged = partIdx !== activeListeningPart;
-    activeListeningPart = Math.max(0, Math.min(partIdx, parts.length - 1));
-    activeListeningQuestion = qIndex;
+    const prevPart = isReading ? activeReadingPart : activeListeningPart;
+    const partChanged = partIdx !== prevPart;
+    const clampedPart = Math.max(0, Math.min(partIdx, parts.length - 1));
+    if (isReading) {
+      activeReadingPart = clampedPart;
+      activeReadingQuestion = qIndex;
+    } else {
+      activeListeningPart = clampedPart;
+      activeListeningQuestion = qIndex;
+    }
     if (partChanged) {
       refreshListeningView();
     } else {
@@ -574,10 +625,12 @@
 
   function stepListeningQuestion(delta) {
     const section = current();
+    const isReading = section.type === 'reading';
     const total = section.questions.length;
-    const nextQ = Math.max(0, Math.min(total - 1, activeListeningQuestion + delta));
+    const curQ = isReading ? activeReadingQuestion : activeListeningQuestion;
+    const nextQ = Math.max(0, Math.min(total - 1, curQ + delta));
     const parts = listeningParts(section);
-    let targetPart = activeListeningPart;
+    let targetPart = isReading ? activeReadingPart : activeListeningPart;
     parts.forEach((p, idx) => {
       if (p.qIndices.includes(nextQ)) targetPart = idx;
     });
@@ -676,17 +729,6 @@
     document.getElementById('srcPane').innerHTML = renderSpeakingPrompt(current());
     document.getElementById('qPane').innerHTML = renderSpeakingRecorder(current());
     refreshMicState();
-  }
-
-  function readSpeakingPrompts() {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { showToast('Read-aloud is not supported in this browser.'); return; }
-    const part = currentPart();
-    const text = [part.cue || '', ...(part.questions || [])].filter(Boolean).join('. ');
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
   }
 
   function startSpeakingPrep() {
@@ -904,7 +946,7 @@
       return `<div class="lp-result-card"><h3>${esc(result.name)}</h3><div class="lp-result-row"><span>Recordings captured</span><b>${esc(partRecords ? partRecords.value : '0')}</b></div>${reflections}<p>No speaking band or transcript is produced: there is no speech-to-text or AI evaluator connected in this static build.</p></div>${partAudio}`;
     }).join('');
     const scoreBlock = practiceAverage === null ? '<div class="lp-result-note"><b>No automatic band score generated.</b> Writing and Speaking require a real scoring service; this build does not manufacture an AI score.</div>' : `<div class="lp-result-note"><b>Objective sample practice estimate: Band ${practiceAverage}.</b> This averages the bundled Reading/Listening demo samples only. It is not an official score or a reliable full-test predictor.</div>`;
-    root.innerHTML = `<section class="lp-complete"><p class="lp-eyebrow">SESSION COMPLETE · ACADEMIC PRACTICE</p><h1>Your work is saved<br><span>for this browser session.</span></h1><p class="lp-intro-copy">Review your answers, task word counts and any speaking recordings below.</p>${scoreBlock}${summaries}<div class="lp-intro-actions"><a href="ielts.html#library" class="rv-btn rv-btn-dark">Return to Academic test library ↗</a><a href="tests.html" class="rv-link-arrow">View practice sets →</a><button type="button" class="lp-control-btn" data-action="clear-draft">Clear local text draft</button></div><div class="lp-disclaimer">Answers and drafts are stored locally in your browser. Guest results are not a secure account record. Speaking recordings are kept in this page's memory and can be downloaded above; they are not uploaded or persisted after the page is closed.</div></section>`;
+    root.innerHTML = `<section class="lp-complete"><p class="lp-eyebrow">SESSION COMPLETE · ACADEMIC IELTS</p><h1>Your test results<br><span>&amp; answer review.</span></h1><p class="lp-intro-copy">Review your score, correct answers, task word counts and any speaking recordings below.</p>${scoreBlock}${summaries}<div class="lp-intro-actions"><a href="ielts.html#library" class="rv-btn rv-btn-dark">Return to Academic test library ↗</a><a href="tests.html" class="rv-link-arrow">View test sets →</a><button type="button" class="lp-control-btn" data-action="clear-draft">Clear local text draft</button></div><div class="lp-disclaimer">Answers and drafts are stored locally in your browser. Guest results are not a secure account record. Speaking recordings are kept in this page's memory and can be downloaded above; they are not uploaded or persisted after the page is closed.</div></section>`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -942,8 +984,7 @@
       pickedDragVal = null;
       saveDraft();
       refreshListeningView();
-    } else if (action === 'toggle-pause') startTimerPause();
-    else if (action === 'pick-answer') pickAnswer(button.dataset.key, button.dataset.choice);
+    } else if (action === 'pick-answer') pickAnswer(button.dataset.key, button.dataset.choice);
     else if (action === 'jump-question') {
       const target = document.getElementById(`q-${currentSection}-${button.dataset.question}`);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -961,8 +1002,7 @@
       if (!Number.isInteger(index) || index < 0 || index >= current().parts.length) return;
       activeSpeakingPart = index;
       renderSpeakingPart();
-    } else if (action === 'read-speaking-prompts') readSpeakingPrompts();
-    else if (action === 'start-speaking-prep') startSpeakingPrep();
+    } else if (action === 'start-speaking-prep') startSpeakingPrep();
     else if (action === 'start-speaking-recording') startSpeakingRecording();
     else if (action === 'stop-speaking-recording') stopSpeakingRecording();
     else if (action === 'clear-draft') {
@@ -980,7 +1020,7 @@
       answers[field.dataset.answerKey] = field.value;
       saveDraft();
       const sec = current();
-      if (sec.type === 'listening') renderListeningPartBar(sec);
+      if (sec.type === 'listening' || sec.type === 'reading') renderListeningPartBar(sec);
       else renderQuestionNav(sec);
     } else if (field.matches('[data-writing-key]')) {
       answers[field.dataset.writingKey] = field.value;
@@ -1001,7 +1041,20 @@
       const card = field.closest('.lp-radio-list');
       if (card) card.querySelectorAll('.lp-radio-opt').forEach(lbl => lbl.classList.toggle('is-selected', lbl.contains(field)));
       const sec = current();
-      if (sec.type === 'listening') renderListeningPartBar(sec);
+      if (sec.type === 'listening' || sec.type === 'reading') renderListeningPartBar(sec);
+    } else if (field.matches('[data-mcq-two-keys]')) {
+      const keys = field.dataset.mcqTwoKeys.split(',');
+      const box = field.closest('.lp-mcq-two-card');
+      const checked = box ? Array.from(box.querySelectorAll('input[data-mcq-two-keys]:checked')) : [];
+      if (checked.length > 2) {
+        field.checked = false;
+        showToast('Choose only TWO letters (uncheck one first).');
+        return;
+      }
+      const letters = checked.map(c => c.value).sort();
+      keys.forEach((k, idx) => { answers[k] = letters[idx] || ''; });
+      saveDraft();
+      refreshListeningView();
     }
   });
 

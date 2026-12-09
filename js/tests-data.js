@@ -4,22 +4,176 @@
    authentic IELTS style. Replace/license real papers in production.
 ============================================================ */
 const FE_SECTIONS={
-'R11-1':{type:'reading',title:'Reading — The Rise of Urban Rooftop Gardens',mins:30,
-passage:`<p><b>Section A.</b> Rooftop farming was once dismissed as a hobby for idealists with too much time and too little soil. Today it has become a serious industry. In Paris, the world's largest urban farm spreads across 14,000 square metres of a building's roof and supplies fruit and vegetables directly to local residents. In Cairo, rooftop gardens have become a source of income for hundreds of families who sell herbs and salads to neighbourhood restaurants.</p>
-<p><b>Section B.</b> The benefits extend well beyond fresh food. A green roof acts as a natural air conditioner, cutting a building's cooling costs by as much as 30 per cent. It absorbs rainwater that would otherwise overwhelm city drains during storms, and it offers a habitat for insects and birds whose natural spaces are shrinking year by year.</p>
-<p><b>Section C.</b> City governments have started to take notice. Toronto became the first city in North America to make green roofs compulsory for new buildings above a certain size, and France now requires commercial rooftops to host either plants or solar panels. Property values, several studies suggest, rise noticeably when buildings carry living roofs.</p>
-<p><b>Section D.</b> Critics warn of practical limits. Not every roof can bear the weight of deep soil, and installation remains expensive. Irrigation systems must be maintained, and during hot summers plants die without constant attention. Yet as climate pressures intensify, most urban planners now argue that the question is no longer whether cities should green their roofs, but how quickly they can afford to do it.</p>`,
+'R11-1':{type:'reading',title:'Reading — Academic 3-Part Full Mock (40 Questions)',mins:60,
+parts:[
+ {
+  label:'Part 1',
+  title:'Part 1 · Questions 1–13 — The Rise of Urban Rooftop Gardens',
+  passage:`<p><b>Paragraph A.</b> Rooftop farming was once dismissed as a hobby for idealists with too much time and too little soil. Today it has become a serious industry. In Paris, the world's largest urban farm spreads across 14,000 square metres of an exhibition building's roof and supplies fruit and vegetables directly to local residents. In Cairo, rooftop gardens have become a steady source of income for hundreds of families who sell fresh herbs and salads to neighbourhood restaurants.</p>
+<p><b>Paragraph B.</b> The benefits extend well beyond fresh food. A green roof acts as a natural air conditioner, cutting a building's summer cooling costs by as much as 30 per cent. It absorbs heavy rainwater that would otherwise overwhelm city drains during storms, and it offers a vital habitat for pollinating insects and birds whose natural spaces are shrinking year by year.</p>
+<p><b>Paragraph C.</b> City governments have started to take notice. Toronto became the first city in North America to make green roofs compulsory for new buildings above a floor-area threshold of 2,000 square metres, and France now requires commercial rooftops to host either plants or solar panels. Property values, several independent studies suggest, rise noticeably when residential buildings carry living roofs.</p>
+<p><b>Paragraph D.</b> Critics nonetheless warn of practical limits. Not every existing roof can bear the weight of wet soil, and structural reinforcement remains expensive. Drip irrigation systems must be maintained throughout dry months, and during extreme heatwaves shallow-rooted plants can perish within days without constant attention. Yet as climate pressures intensify, most urban planners argue that the question is no longer whether cities should green their roofs, but how quickly they can finance the transition.</p>`,
+  blocks:[
+   {
+    type:'tf-list',
+    instruction:'Questions 1–7: Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE or NOT GIVEN.',
+    qIndices:[0,1,2,3,4,5,6]
+   },
+   {
+    type:'notes-inline',
+    instruction:'Questions 8–13: Complete the notes below. Choose ONE WORD AND/OR A NUMBER from the passage for each answer.',
+    heading:'Urban Rooftop Gardens — Key Facts',
+    lines:[
+     '• Paris rooftop farm covers {{7}} square metres.',
+     '• Cairo families earn money selling salad crops and {{8}}.',
+     '• Green roofs can cut summer {{9}} bills by up to 30%.',
+     '• They absorb storm {{10}} before it reaches street drains.',
+     '• They give shelter to birds and {{11}}.',
+     '• In France, new commercial roofs must hold plants or {{12}} panels.'
+    ]
+   }
+  ]
+ },
+ {
+  label:'Part 2',
+  title:'Part 2 · Questions 14–26 — Tidal Energy & Coastal Turbines',
+  passage:`<p><b>Section A.</b> {{slot:13}} Unlike wind and solar power, which fluctuate with passing clouds and shifting weather fronts, ocean tides follow the gravitational pull of the moon and sun with mathematical certainty. Engineers can forecast tidal currents decades in advance, making coastal waters one of the most predictable renewable energy sources on Earth.</p>
+<p><b>Section B.</b> {{slot:14}} Early tidal installations relied on massive concrete barrages built across river estuaries. While effective at trapping high-tide water, barrages disrupted fish migration, trapped river silt, and altered mudflat ecosystems for kilometres upstream. Consequently, environmental agencies blocked most new barrage proposals by the late twentieth century.</p>
+<p><b>Section C.</b> {{slot:15}} Modern developers instead favour submerged tidal-stream turbines anchored directly to the seabed. Looking like underwater wind turbines, these rotors turn slowly in fast-moving coastal channels without damming the river mouth. Ships pass safely overhead, and marine life can swim around the open blades.</p>
+<p><b>Section D.</b> {{slot:16}} Operating machinery beneath salt water still poses severe engineering hurdles. Salt corrosion attacks steel housings, barnacles and seaweed foul rotor blades within months, and divers or specialist crane vessels are needed for routine servicing—driving maintenance costs well above those of onshore wind farms.</p>
+<p><b>Section E.</b> {{slot:17}} To lower expenses, several Scottish and Canadian projects now mount turbines on buoyant floating platforms that can be towed to harbour for repairs. Combined with subsea power cables shared across arrays, these modular designs are steadily closing the price gap with fossil-fuel generation.</p>`,
+  blocks:[
+   {
+    type:'matching-headings-dnd',
+    instruction:'Questions 14–18: Reading Passage 2 has five sections, A–E. Choose the correct heading for each section from the list of headings below. Drag the correct heading into each numbered box in the passage.',
+    poolTitle:'List of Headings',
+    options:[
+     {k:'i',text:'Environmental drawbacks of early estuary dams'},
+     {k:'ii',text:'Why tidal cycles offer reliable forecasting'},
+     {k:'iii',text:'Public opposition to coastal tourism'},
+     {k:'iv',text:'Floating designs that simplify maintenance'},
+     {k:'v',text:'Open-water turbines that avoid blocking rivers'},
+     {k:'vi',text:'Technical challenges of operating underwater'},
+     {k:'vii',text:'Government subsidies for nuclear power'}
+    ],
+    items:[
+     {qIndex:13,label:'14. Section A'},
+     {qIndex:14,label:'15. Section B'},
+     {qIndex:15,label:'16. Section C'},
+     {qIndex:16,label:'17. Section D'},
+     {qIndex:17,label:'18. Section E'}
+    ]
+   },
+   {
+    type:'mcq-two',
+    instruction:'Questions 19–20: Choose TWO letters, A–E. Which TWO advantages of submerged tidal-stream turbines are mentioned in Section C?',
+    qIndices:[18,19],
+    options:[
+     {k:'A',text:'They completely eliminate underwater noise.'},
+     {k:'B',text:'They do not block the river mouth with a dam.'},
+     {k:'C',text:'They require zero seabed anchoring.'},
+     {k:'D',text:'Vessels can travel safely above them.'},
+     {k:'E',text:'They generate power only during storms.'}
+    ]
+   },
+   {
+    type:'mcq-two',
+    instruction:'Questions 21–22: Choose TWO letters, A–E. Which TWO problems affect underwater tidal machinery in Section D?',
+    qIndices:[20,21],
+    options:[
+     {k:'A',text:'Damage caused by salt-water corrosion'},
+     {k:'B',text:'Frequent icebergs in tropical channels'},
+     {k:'C',text:'Seaweed and barnacles growing on blades'},
+     {k:'D',text:'Lack of skilled electrical engineers'},
+     {k:'E',text:'Excessive freshwater flooding'}
+    ]
+   },
+   {
+    type:'notes-inline',
+    instruction:'Questions 23–26: Complete the summary below. Choose ONE WORD ONLY from the passage for each answer.',
+    heading:'Cutting Tidal Maintenance Costs',
+    lines:[
+     '• Earlier concrete {{22}} harmed mudflats and blocked migrating fish.',
+     '• Newer teams place turbines on floating {{23}} instead of fixing them deep underwater.',
+     '• Units can be towed back to a {{24}} whenever repairs are needed.',
+     '• Sharing subsea {{25}} across multiple turbines also lowers overall costs.'
+    ]
+   }
+  ]
+ },
+ {
+  label:'Part 3',
+  title:'Part 3 · Questions 27–40 — Cognitive Architecture of Wayfinding',
+  passage:`<p><b>Paragraph 1.</b> Every day, humans navigate complex environments—from airport terminals to dense forest trails—without conscious effort. Cognitive psychologists call this skill <i>wayfinding</i>: the mental process of orienting oneself in physical space and planning a route from origin to destination. Unlike passive passengers, active travellers build rich internal representations known as cognitive maps.</p>
+<p><b>Paragraph 2.</b> Early twentieth-century studies assumed humans navigated solely by memorising fixed turn-by-turn sequences, much like a robot following recorded coordinates. In 1948, psychologist Edward Tolman challenged that view after observing laboratory rats take novel shortcuts through mazes once familiar paths were blocked. Tolman proposed that mammals form flexible spatial maps rather than rigid habit chains.</p>
+<p><b>Paragraph 3.</b> Neuroimaging research later confirmed Tolman's insight. In the human hippocampus, specialised "place cells" fire when a person occupies a specific location, while adjacent "grid cells" in the entorhinal cortex create a coordinate-like metric across distances. Together, these neural networks allow travellers to estimate angles and invent detours even in unfamiliar districts.</p>
+<p><b>Paragraph 4.</b> Reliance on turn-by-turn smartphone navigation can alter how these circuits engage. A 2020 London study compared drivers using live GPS voice prompts against drivers navigating from paper maps. Functional MRI scans revealed markedly lower hippocampal activity in the GPS group, who also struggled to recognise landmarks along routes they had just driven.</p>
+<p><b>Paragraph 5.</b> Architects and urban planners increasingly apply wayfinding research to public buildings. Clear sightlines, distinct colour coding, and memorable central landmarks reduce visitor anxiety in large hospitals and transit hubs. Rather than adding more ceiling signs, designers find that intuitive spatial layout helps people build accurate mental maps within minutes of arrival.</p>`,
+  blocks:[
+   {
+    type:'tf-list',
+    instruction:'Questions 27–33: Do the following statements agree with the claims of the writer in Reading Passage 3? Choose TRUE, FALSE or NOT GIVEN.',
+    qIndices:[26,27,28,29,30,31,32]
+   },
+   {
+    type:'notes-inline',
+    instruction:'Questions 34–40: Complete the summary below. Choose ONE WORD ONLY from the passage for each answer.',
+    heading:'How Humans Build Mental Maps',
+    lines:[
+     '• Active travellers form internal representations called cognitive {{33}}.',
+     '• In 1948, Tolman observed rats taking new {{34}} when old maze routes were closed.',
+     '• Brain scans show hippocampal {{35}} cells firing at specific locations.',
+     '• Adjacent {{36}} cells help measure spatial distances.',
+     '• Drivers following live {{37}} prompts showed reduced hippocampal activity.',
+     '• They also found it harder to recall street {{38}} after their trip.',
+     '• Hospital designers now rely on clear {{39}} and central landmarks rather than extra signs.'
+    ]
+   }
+  ]
+ }
+],
 questions:[
- {t:'tf',q:'1. Rooftop farming was initially regarded as an impractical activity.',a:0,why:'Section A: "once dismissed as a hobby for idealists" = impractical → True.',hint:'Look at the very first sentence of Section A.'},
- {t:'tf',q:'2. The Paris farm sells its produce only to restaurants.',a:1,why:'Section A says it supplies "directly to local residents", not only restaurants → False.',hint:'Check who receives the fruit and vegetables in Section A.'},
- {t:'tf',q:'3. Green roofs can reduce the cost of keeping buildings cool.',a:0,why:'Section B: "cutting a building\'s cooling costs by as much as 30 per cent" → True.',hint:'Section B mentions a percentage related to cooling.'},
- {t:'tf',q:'4. Toronto requires green roofs on all new buildings regardless of size.',a:1,why:'Section C says "above a certain size", not all buildings → False.',hint:'Read the Toronto sentence carefully in Section C.'},
- {t:'mcq',q:'5. According to the passage, green roofs help city drainage systems by…',opts:['absorbing rainwater','heating water','filtering air','lowering rents'],a:0,why:'Section B: "It absorbs rainwater that would otherwise overwhelm city drains".',hint:'Which problem during storms is mentioned in Section B?'},
- {t:'mcq',q:'6. Which country requires commercial rooftops to host plants or solar panels?',opts:['Canada','France','Egypt','Japan'],a:1,why:'Section C: "France now requires commercial rooftops to host either plants or solar panels".',hint:'Two countries are named in Section C — which one has the commercial rule?'},
- {t:'mcq',q:'7. What concern do critics raise?',opts:['Green roofs lower property values','Some roofs cannot support the weight of soil','Plants attract destructive insects','Solar panels are more attractive'],a:1,why:'Section D: "Not every roof can bear the weight of deep soil".',hint:'Read Section D — what physical limitation is mentioned?'},
- {t:'fib',q:'8. How many square metres does the Paris urban farm cover?',accept:['14000','14,000'],a:'14000',why:'Section A: "14,000 square metres".',hint:'A number appears in Section A.'},
- {t:'fib',q:'9. Green roofs provide a habitat for insects and ______. (ONE WORD)',accept:['birds'],a:'birds',why:'Section B: "a habitat for insects and birds".',hint:'Which animals are mentioned along with insects?'},
- {t:'fib',q:'10. According to studies, what rises when buildings have living roofs? (ONE OR TWO WORDS)',accept:['property values','values','property value'],a:'property values',why:'Section C: "Property values … rise noticeably".',hint:'Something financial is mentioned at the end of Section C.'}]},
+ {t:'tf',q:'1. Rooftop farming was initially regarded as an impractical activity.',a:0,why:'Paragraph A: "once dismissed as a hobby for idealists" → TRUE.'},
+ {t:'tf',q:'2. The Paris farm sells its produce only to restaurants.',a:1,why:'Paragraph A says it supplies "directly to local residents" → FALSE.'},
+ {t:'tf',q:'3. Green roofs can reduce the cost of keeping buildings cool.',a:0,why:'Paragraph B: "cutting a building\'s summer cooling costs by as much as 30 per cent" → TRUE.'},
+ {t:'tf',q:'4. Toronto requires green roofs on all new buildings regardless of size.',a:1,why:'Paragraph C says "above a floor-area threshold of 2,000 square metres" → FALSE.'},
+ {t:'tf',q:'5. Cairo rooftop farmers receive government grants to buy seeds.',a:2,why:'No mention of government grants in Paragraph A → NOT GIVEN.'},
+ {t:'tf',q:'6. Shallow-rooted plants can survive extreme heatwaves without any watering.',a:1,why:'Paragraph D states they "can perish within days without constant attention" → FALSE.'},
+ {t:'tf',q:'7. Most urban planners now accept that cities will need greener roofs.',a:0,why:'Paragraph D: "most urban planners argue that the question is no longer whether cities should green their roofs" → TRUE.'},
+ {t:'fib',q:'8. Paris rooftop farm size (square metres):',accept:['14000','14,000'],a:'14000',why:'Paragraph A: "14,000 square metres".'},
+ {t:'fib',q:'9. Cairo families sell salads and:',accept:['herbs'],a:'herbs',why:'Paragraph A: "fresh herbs and salads".'},
+ {t:'fib',q:'10. Green roofs cut summer ______ bills:',accept:['cooling'],a:'cooling',why:'Paragraph B: "summer cooling costs".'},
+ {t:'fib',q:'11. Green roofs absorb storm:',accept:['rainwater'],a:'rainwater',why:'Paragraph B: "absorbs heavy rainwater".'},
+ {t:'fib',q:'12. Shelter for birds and:',accept:['insects'],a:'insects',why:'Paragraph B: "pollinating insects and birds".'},
+ {t:'fib',q:'13. Commercial roofs in France must host plants or:',accept:['solar'],a:'solar',why:'Paragraph C: "plants or solar panels".'},
+ {t:'fib',q:'14. Heading for Section A:',accept:['ii'],a:'ii',why:'Section A explains why tidal cycles are mathematically predictable (ii).'},
+ {t:'fib',q:'15. Heading for Section B:',accept:['i'],a:'i',why:'Section B describes environmental harm from early estuary barrages (i).'},
+ {t:'fib',q:'16. Heading for Section C:',accept:['v'],a:'v',why:'Section C introduces submerged open-water turbines that avoid damming rivers (v).'},
+ {t:'fib',q:'17. Heading for Section D:',accept:['vi'],a:'vi',why:'Section D covers corrosion, fouling, and servicing challenges underwater (vi).'},
+ {t:'fib',q:'18. Heading for Section E:',accept:['iv'],a:'iv',why:'Section E explains buoyant floating platforms that simplify maintenance (iv).'},
+ {t:'fib',q:'19. Section C advantage (first letter):',accept:['B'],a:'B',why:'Section C: turbines turn "without damming the river mouth" (B) and "Ships pass safely overhead" (D).'},
+ {t:'fib',q:'20. Section C advantage (second letter):',accept:['D'],a:'D',why:'Section C: "Ships pass safely overhead" (D) and "without damming the river mouth" (B).'},
+ {t:'fib',q:'21. Section D problem (first letter):',accept:['A'],a:'A',why:'Section D mentions "Salt corrosion" (A) and "barnacles and seaweed foul rotor blades" (C).'},
+ {t:'fib',q:'22. Section D problem (second letter):',accept:['C'],a:'C',why:'Section D mentions "barnacles and seaweed foul rotor blades" (C) and "Salt corrosion" (A).'},
+ {t:'fib',q:'23. Earlier concrete ______ harmed mudflats:',accept:['barrages'],a:'barrages',why:'Section B: "massive concrete barrages".'},
+ {t:'fib',q:'24. Turbines mounted on floating:',accept:['platforms'],a:'platforms',why:'Section E: "buoyant floating platforms".'},
+ {t:'fib',q:'25. Units towed back to a:',accept:['harbour','harbor'],a:'harbour',why:'Section E: "towed to harbour for repairs".'},
+ {t:'fib',q:'26. Sharing subsea:',accept:['cables'],a:'cables',why:'Section E: "subsea power cables".'},
+ {t:'tf',q:'27. Active travellers form richer spatial memories than passive passengers.',a:0,why:'Paragraph 1: "Unlike passive passengers, active travellers build rich internal representations" → TRUE.'},
+ {t:'tf',q:'28. Edward Tolman agreed that mammals navigate only by fixed habit chains.',a:1,why:'Paragraph 2: Tolman "challenged that view" and proposed flexible spatial maps → FALSE.'},
+ {t:'tf',q:'29. Place cells and grid cells work together in the human brain.',a:0,why:'Paragraph 3: "Together, these neural networks allow travellers to estimate angles" → TRUE.'},
+ {t:'tf',q:'30. Grid cells are located inside the visual cortex.',a:1,why:'Paragraph 3 places grid cells in the "entorhinal cortex" → FALSE.'},
+ {t:'tf',q:'31. Drivers using paper maps in the London study had more hippocampal activity than GPS users.',a:0,why:'Paragraph 4: "markedly lower hippocampal activity in the GPS group" → TRUE.'},
+ {t:'tf',q:'32. Women outperformed men in the 2020 London navigation study.',a:2,why:'No gender comparison is mentioned in Paragraph 4 → NOT GIVEN.'},
+ {t:'tf',q:'33. Adding more ceiling signs is always the best way to improve hospital navigation.',a:1,why:'Paragraph 5 says "Rather than adding more ceiling signs, designers find that intuitive spatial layout helps" → FALSE.'},
+ {t:'fib',q:'34. Cognitive:',accept:['maps'],a:'maps',why:'Paragraph 1: "cognitive maps".'},
+ {t:'fib',q:'35. Tolman saw rats take novel:',accept:['shortcuts'],a:'shortcuts',why:'Paragraph 2: "take novel shortcuts".'},
+ {t:'fib',q:'36. Hippocampal ______ cells:',accept:['place'],a:'place',why:'Paragraph 3: "place cells".'},
+ {t:'fib',q:'37. Adjacent ______ cells:',accept:['grid'],a:'grid',why:'Paragraph 3: "grid cells".'},
+ {t:'fib',q:'38. Live ______ prompts:',accept:['GPS'],a:'GPS',why:'Paragraph 4: "live GPS voice prompts".'},
+ {t:'fib',q:'39. Harder to recall street:',accept:['landmarks'],a:'landmarks',why:'Paragraph 4: "recognise landmarks".'},
+ {t:'fib',q:'40. Clear ______ and central landmarks:',accept:['sightlines'],a:'sightlines',why:'Paragraph 5: "Clear sightlines".'}
+]},
 
 'L11-1':{type:'listening',title:'Listening — Central City Library & Campus Services (Full 4 Parts)',mins:30,
 chunks:[
@@ -238,11 +392,11 @@ tasks:[
 };
 
 const FE_TESTS={
-'R-11-1':{name:'Express Academic Demo — Reading',skill:'Reading',mins:30,secs:['R11-1']},
+'R-11-1':{name:'Express Academic Demo — Reading (3 Parts · 40 Questions)',skill:'Reading',mins:60,secs:['R11-1']},
 'L-11-1':{name:'Express Academic Demo — Listening',skill:'Listening',mins:15,secs:['L11-1']},
 'W-11-1':{name:'Express Academic Demo — Writing Task 1 & 2',skill:'Writing',mins:60,secs:['W11-1']},
 'S-11-1':{name:'Express Academic Demo — Speaking Parts 1–3',skill:'Speaking',mins:15,secs:['S11-1']},
-'F-11-1':{name:'Express Academic Demo Suite — Reading, Listening & Writing',skill:'Full',mins:105,secs:['R11-1','L11-1','W11-1']}};
+'F-11-1':{name:'Express Academic Demo Suite — Reading, Listening & Writing',skill:'Full',mins:135,secs:['R11-1','L11-1','W11-1']}};
 
 /* Locked original practice placeholders — no General Training cards or assets. */
 const FE_SOON=[];

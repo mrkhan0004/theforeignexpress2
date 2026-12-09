@@ -113,9 +113,17 @@ function renderA(k){
       </thead>
       <tbody>
         ${U.map(u=>{
-          const isUn=!!u.ieltsUnlocked;
+          const perms = FE.getUserPermissions(u.email);
+          const isUn = perms.unlocked;
+          const summary = isUn
+            ? `<div style="font-size:11px;color:#3b4e68;margin-top:4px;line-height:1.45">
+                <b>Collections:</b> ${perms.collections.length?perms.collections.map(c=>FE.esc(c)).join(', '):'None'}<br>
+                <b>Skills:</b> ${perms.skills.length?perms.skills.map(s=>FE.esc(s.toUpperCase())).join(', '):'None'}
+                ${perms.tests.length?`<br><b>Specific IDs:</b> ${perms.tests.map(t=>FE.esc(t)).join(', ')}`:''}
+               </div>`
+            : '';
           const statusBadge = isUn
-            ? `<span class="pill" style="background:#e6f9f0;color:#059669;font-weight:800;font-size:11px;padding:4px 10px">🔓 UNLOCKED</span>`
+            ? `<span class="pill" style="background:#e6f9f0;color:#059669;font-weight:800;font-size:11px;padding:4px 10px">🔓 UNLOCKED</span>${summary}`
             : `<span class="pill" style="background:#fef2f2;color:#dc2626;font-weight:800;font-size:11px;padding:4px 10px">🔒 LOCKED</span>`;
           return `<tr>
             <td><b>${FE.esc(u.name)}</b><br><small style="color:var(--muted)">Plan: ${FE.esc(u.plan||'free')}</small></td>
@@ -125,9 +133,10 @@ function renderA(k){
             <td><small>${FE.esc(u.ieltsUnlockedBy||'—')}</small></td>
             <td><small style="color:var(--muted)">${u.ieltsUnlockedAt?new Date(u.ieltsUnlockedAt).toLocaleDateString():'—'}</small></td>
             <td style="text-align:right">
+              <button class="btn btn-o btn-sm" style="padding:5px 10px;font-size:11px;margin-right:4px" onclick="modalManageAccess('${FE.esc(u.email)}','${FE.esc(u.name)}')">🎛 Manage Access</button>
               ${isUn
-                ? `<button class="btn btn-out btn-sm" style="padding:5px 9px;font-size:11px;margin-right:4px;color:#dc2626;border-color:#fecaca" onclick="modalRevoke('${FE.esc(u.email)}','${FE.esc(u.name)}')">🔒 Revoke Access</button>`
-                : `<button class="btn btn-o btn-sm" style="padding:5px 10px;font-size:11px;margin-right:4px" onclick="modalGrant('${FE.esc(u.email)}','${FE.esc(u.name)}')">🔓 Grant Permission</button>`}
+                ? `<button class="btn btn-out btn-sm" style="padding:5px 9px;font-size:11px;margin-right:4px;color:#dc2626;border-color:#fecaca" onclick="modalRevoke('${FE.esc(u.email)}','${FE.esc(u.name)}')">🔒 Revoke</button>`
+                : ''}
               <button class="btn btn-n btn-sm" style="padding:5px 9px;font-size:11px;margin-right:4px" onclick="modalEditStudent('${FE.esc(u.email)}')">✏️ Edit</button>
               <button class="btn btn-red btn-sm" style="padding:5px 8px;font-size:11px" onclick="if(confirm('Delete user ${FE.esc(u.name)}?')){FE.delUser('${u.email}');renderA('ielts');FE.toast('Student removed')}">✕</button>
             </td>
@@ -226,7 +235,85 @@ function renderA(k){
 /* ---------- ADMIN MODALS ---------- */
 const holder = document.getElementById('adminModalHolder');
 
-function modalGrant(email, name){
+function modalManageAccess(email, name){
+  const p = FE.getUserPermissions(email);
+  const cols = [
+    {k:'express', label:'Express Demo Tests'},
+    {k:'cambridge', label:'Cambridge Academic (C11–C21)'},
+    {k:'actual', label:'Actual Tests (Academic)'}
+  ];
+  const skills = [
+    {k:'li', label:'Listening (LI)'},
+    {k:'rd', label:'Reading (RD)'},
+    {k:'wr', label:'Writing (WR)'},
+    {k:'sp', label:'Speaking (SP)'},
+    {k:'full', label:'Full Mock Suite (FULL)'}
+  ];
+  holder.innerHTML = `<div class="modal-bg show"><div class="modal" style="max-width:540px;border-radius:18px;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="pill" style="background:#e0effe;color:var(--navy);font-weight:800;font-size:11px">GRANULAR ACCESS CONTROL</span>
+      <button style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--muted)" onclick="closeAdminModal()">✕</button>
+    </div>
+    <h3 style="color:var(--navy);font-size:19px;margin-bottom:4px">Assign Test Library Access</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Student: <b style="color:var(--navy)">${FE.esc(name)}</b> (${FE.esc(email)})</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button type="button" class="btn btn-out btn-sm" onclick="presetGranular('all')">Select All</button>
+      <button type="button" class="btn btn-out btn-sm" onclick="presetGranular('express')">Express Demo Only</button>
+      <button type="button" class="btn btn-out btn-sm" onclick="presetGranular('none')">Clear All</button>
+    </div>
+    <div style="margin-bottom:12px">
+      <b style="font-size:12px;color:var(--navy);display:block;margin-bottom:6px">1. Allowed Collections</b>
+      <div style="display:grid;gap:6px">
+        ${cols.map(c=>`<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 10px;border:1px solid #dce6f2;border-radius:8px;cursor:pointer"><input type="checkbox" class="gr-col" value="${c.k}" ${p.collections.includes(c.k)?'checked':''}> ${c.label}</label>`).join('')}
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <b style="font-size:12px;color:var(--navy);display:block;margin-bottom:6px">2. Allowed Skill Modules</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${skills.map(s=>`<label style="display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 10px;border:1px solid #dce6f2;border-radius:8px;cursor:pointer"><input type="checkbox" class="gr-skill" value="${s.k}" ${p.skills.includes(s.k)?'checked':''}> ${s.label}</label>`).join('')}
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label style="font-size:12px">3. Specific Test IDs Override (optional, comma-separated)</label>
+      <input class="inp" id="grTestsInput" placeholder="e.g. R-11-1, L-11-1, C21-T1-R" value="${FE.esc((p.tests||[]).join(', '))}">
+    </div>
+    <div class="field">
+      <label>Enter Master Permission Password*</label>
+      <input class="inp" id="grantPassInput" type="password" placeholder="Master permission password">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <button class="btn btn-out" onclick="closeAdminModal()">Cancel</button>
+      <button class="btn btn-o" onclick="doSaveGranular('${FE.esc(email)}')">Save Permissions →</button>
+    </div>
+  </div></div>`;
+  setTimeout(()=>{ const inp=document.getElementById('grantPassInput'); if(inp) inp.focus(); }, 100);
+}
+
+function presetGranular(mode){
+  const cols = document.querySelectorAll('.gr-col');
+  const skills = document.querySelectorAll('.gr-skill');
+  if(mode==='all'){ cols.forEach(c=>c.checked=true); skills.forEach(s=>s.checked=true); }
+  else if(mode==='express'){ cols.forEach(c=>c.checked=(c.value==='express')); skills.forEach(s=>s.checked=true); }
+  else { cols.forEach(c=>c.checked=false); skills.forEach(s=>c.checked=false); const ti=document.getElementById('grTestsInput'); if(ti) ti.value=''; }
+}
+
+function doSaveGranular(email){
+  const pass = (document.getElementById('grantPassInput')||{}).value;
+  const collections = Array.from(document.querySelectorAll('.gr-col:checked')).map(c=>c.value);
+  const skills = Array.from(document.querySelectorAll('.gr-skill:checked')).map(s=>s.value);
+  const testsRaw = (document.getElementById('grTestsInput')||{}).value || '';
+  const tests = testsRaw.split(',').map(x=>x.trim()).filter(Boolean);
+  const res = FE.setGranularIeltsPermission(email, pass, { collections, skills, tests });
+  if(res.ok){
+    closeAdminModal();
+    FE.toast('✅ Granular IELTS permissions saved for ' + email);
+    renderA('ielts');
+  } else {
+    FE.toast('❌ ' + res.msg);
+  }
+}
+
+function modalGrant(email, name){ modalManageAccess(email, name); }
   holder.innerHTML = `<div class="modal-bg show"><div class="modal" style="max-width:440px;border-radius:18px;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <span class="pill" style="background:#e0effe;color:var(--navy);font-weight:800;font-size:11px">SECURITY VERIFICATION</span>

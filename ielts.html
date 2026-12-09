@@ -312,7 +312,11 @@
         const sourceLabel = activeSource === 'cambridge' ? 'Cambridge Academic' : activeSource === 'actual' ? 'Actual Tests (Academic)' : 'Express original demo';
         status.textContent = `${sourceLabel} · ${playable} playable ${playable === 1 ? 'option' : 'options'} · ${visibleGroups.length} listed ${visibleGroups.length === 1 ? 'set' : 'sets'}`;
         if (activeSource !== 'express' && activeSkill === 'sp') {
-          library.innerHTML = `<section class="rv-ielts-test-group"><div class="rv-ielts-group-head"><h3>Speaking is a separate practice session</h3><span>Academic only</span></div><p class="rv-ielts-library-intro">The reference library separates Speaking from Cambridge/Actual Listening, Reading and Writing sets. Use the original Express demo to record Speaking Parts 1–3.</p><a class="rv-ielts-test-action" href="test.html?id=S-11-1&amp;mode=practice">Open Speaking Academic practice <span>↗</span></a></section>`;
+          const spAllowed = FE.hasIeltsAccess(null, 'S-11-1', { collection: 'express', skill: 'sp' });
+          const spAction = spAllowed
+            ? `<a class="rv-ielts-test-action" href="test.html?id=S-11-1">Open Speaking Academic <span>↗</span></a>`
+            : `<button class="rv-ielts-test-action is-disabled" type="button" aria-disabled="true">🔒 Access restricted <span>⌁</span></button>`;
+          library.innerHTML = `<section class="rv-ielts-test-group"><div class="rv-ielts-group-head"><h3>Speaking is a separate session</h3><span>Academic only</span></div><p class="rv-ielts-library-intro">The reference library separates Speaking from Cambridge/Actual Listening, Reading and Writing sets. Use the original Express demo to record Speaking Parts 1–3.</p>${spAction}</section>`;
           pager.innerHTML = '';
           status.textContent = `${sourceLabel} · Speaking is available as a separate Express demo`;
           return;
@@ -329,16 +333,20 @@
             <div class="rv-ielts-test-grid">
               ${group.items.map(item => {
                 const skill = SKILLS[item.skill] || SKILLS.rd;
-                const percentage = item.live ? Math.max(0, Math.min(100, Number(progress[item.id]) || 0)) : 0;
-                const action = item.live
-                  ? `<a class="rv-ielts-test-action" href="test.html?id=${encodeURIComponent(item.id)}&amp;mode=practice">${percentage > 0 ? 'Continue practice' : 'Start practice'} <span>↗</span></a>`
-                  : `<button class="rv-ielts-test-action is-disabled" type="button" data-unavailable="${escapeHtml(item.name)}" aria-disabled="true">Content required <span>⌁</span></button>`;
-                return `<article class="rv-ielts-test-card ${skill.color} ${item.live ? 'is-live' : 'is-locked'}">
-                  <div class="rv-ielts-test-card-top"><span class="rv-ielts-skill-icon">${skill.icon}</span><span class="rv-ielts-test-state ${item.live ? 'is-live' : ''}">${item.live ? 'PLAYABLE DEMO' : 'CONTENT REQUIRED'}</span></div>
+                const permitted = item.live && FE.hasIeltsAccess(null, item.id, { collection: group.source, skill: item.skill });
+                const percentage = permitted ? Math.max(0, Math.min(100, Number(progress[item.id]) || 0)) : 0;
+                const action = !item.live
+                  ? `<button class="rv-ielts-test-action is-disabled" type="button" data-unavailable="${escapeHtml(item.name)}" aria-disabled="true">Content required <span>⌁</span></button>`
+                  : permitted
+                    ? `<a class="rv-ielts-test-action" href="test.html?id=${encodeURIComponent(item.id)}">${percentage > 0 ? 'Continue test' : 'Start test'} <span>↗</span></a>`
+                    : `<button class="rv-ielts-test-action is-disabled" type="button" aria-disabled="true">🔒 Access restricted <span>⌁</span></button>`;
+                const stateBadge = !item.live ? 'CONTENT REQUIRED' : permitted ? 'PERMITTED' : 'LOCKED · ADMIN ONLY';
+                return `<article class="rv-ielts-test-card ${skill.color} ${permitted ? 'is-live' : 'is-locked'}">
+                  <div class="rv-ielts-test-card-top"><span class="rv-ielts-skill-icon">${skill.icon}</span><span class="rv-ielts-test-state ${permitted ? 'is-live' : ''}">${stateBadge}</span></div>
                   <p class="rv-ielts-skill-name">${skill.label.toUpperCase()}</p><h4>${escapeHtml(item.name)}</h4>
                   <p class="rv-ielts-card-detail">${escapeHtml(item.detail || '')}</p>
                   <div class="rv-ielts-progress"><span style="width:${percentage}%"></span></div>
-                  <div class="rv-ielts-progress-caption"><span>${item.live ? 'Saved progress' : 'Not connected'}</span><b>${percentage}%</b></div>${action}
+                  <div class="rv-ielts-progress-caption"><span>${permitted ? 'Saved progress' : (item.live ? 'Not assigned to your account' : 'Not connected')}</span><b>${percentage}%</b></div>${action}
                 </article>`;
               }).join('')}
             </div>

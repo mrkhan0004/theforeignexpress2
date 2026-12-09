@@ -182,3 +182,29 @@
 .lp-review-table th{background:#f0f6fd;color:#0a1c3d;font-weight:900;font-size:11px}
 .lp-review-ok{color:#15803d;font-weight:800}.lp-review-bad{color:#dc2626;font-weight:800}
 @media(max-width:780px){.lp-dnd-grid{grid-template-columns:minmax(0,1fr)}.lp-map-board{grid-template-columns:1fr 1fr}}
+
+/* Inspera Reading Compact Split-Screen & Question Types */
+.lp-split-screen.lp-reading-compact{min-height:calc(100vh - 114px)}
+.lp-reading-compact .lp-pane{max-height:calc(100vh - 114px);padding:14px 20px}
+.lp-reading-compact .lp-pane-kicker{font-size:9px;margin-bottom:4px}
+.lp-reading-compact .lp-pane h2{font-size:18px;margin:0 0 10px;letter-spacing:-.02em}
+.lp-reading-compact .lp-tool-row{margin:0 0 10px}
+.lp-reading-compact .lp-tool{padding:5px 9px;font-size:10px}
+.lp-reading-compact .lp-passage{font-size:13px;line-height:1.62}
+.lp-reading-compact .lp-passage p{font-size:13px;line-height:1.62;margin-bottom:11px}
+.lp-reading-compact .lp-block-card{padding:12px 14px;margin-bottom:10px}
+.lp-reading-compact .lp-block-inst{font-size:12px;margin-bottom:9px}
+.lp-reading-compact .lp-question-card{padding:10px 12px;margin:0 0 8px}
+.lp-reading-compact .lp-question-title{font-size:12px;line-height:1.5;margin-bottom:6px}
+.lp-reading-compact .lp-question-note{font-size:10px;margin-bottom:6px}
+.lp-reading-compact .lp-options{gap:5px;margin-top:6px}
+.lp-reading-compact .lp-option{padding:6px 10px;font-size:12px;gap:8px}
+.lp-reading-compact .lp-option-key{flex:0 0 20px;width:20px;height:20px;font-size:10px}
+.lp-passage-slot{display:inline-flex;vertical-align:middle;margin:0 6px 2px 2px}
+.lp-passage-slot .lp-dropzone{min-width:140px;min-height:28px;padding:3px 8px;font-size:11px;display:inline-flex}
+.lp-mcq-two-card{background:#f8fafc;border:1px solid #e1eaf5;padding:10px 12px}
+.lp-mcq-two-list{display:grid;gap:6px}
+.lp-mcq-two-opt{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid #dce6f2;font-size:12px;color:#0a1c3d;cursor:pointer}
+.lp-mcq-two-opt.is-selected{background:#eef6ff;border-color:#0096fa;color:#003498;font-weight:700}
+.lp-mcq-two-opt input{accent-color:#003498}
+@media(max-width:800px){.lp-reading-compact .lp-pane{max-height:none}}

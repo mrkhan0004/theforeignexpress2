@@ -45,10 +45,14 @@
       const available=Object.values(FE_TESTS);
       const icon={Full:'▤',Listening:'◖',Reading:'Aa',Writing:'✎',Speaking:'◉'};
       target.innerHTML=available.map(t=>{
-        const progress=(FE.progress()||{})[Object.keys(FE_TESTS).find(id=>FE_TESTS[id]===t)]||0;
         const id=Object.keys(FE_TESTS).find(key=>FE_TESTS[key]===t);
+        const permitted=FE.hasIeltsAccess(null, id);
+        const progress=permitted ? ((FE.progress()||{})[id]||0) : 0;
         const subtitle=t.skill==='Full'?'Reading + Listening + Writing; Speaking is separate':t.skill==='Speaking'?'Microphone recording and self-review; no AI score':t.skill==='Writing'?'Academic Task 1 and Task 2 with local autosave':t.skill==='Listening'?'Original sample script read aloud by browser speech synthesis':'Original sample passage with question navigation';
-        return `<article class="lp-section-preview lp-library-card"><div class="lp-library-main"><span class="lp-library-icon">${icon[t.skill]||'✎'}</span><div><b>${t.name}</b><p>${subtitle}</p><small>${t.mins} minutes · ${t.skill} · ${progress||0}% saved progress</small></div></div><div class="lp-library-actions"><a class="rv-btn rv-btn-dark" href="test.html?id=${encodeURIComponent(id)}&amp;mode=practice">Practice ↗</a><a class="lp-exam-link" href="test.html?id=${encodeURIComponent(id)}&amp;mode=exam">Exam-style mode</a></div></article>`;
+        const actions=permitted
+          ? `<a class="rv-btn rv-btn-dark" href="test.html?id=${encodeURIComponent(id)}">Start test ↗</a>`
+          : `<span class="rv-link-arrow" style="color:#dc2626">🔒 Access restricted</span>`;
+        return `<article class="lp-section-preview lp-library-card"><div class="lp-library-main"><span class="lp-library-icon">${icon[t.skill]||'✎'}</span><div><b>${t.name}</b><p>${subtitle}</p><small>${t.mins} minutes · ${t.skill} · ${permitted?(progress||0)+'% saved progress':'Admin permission required'}</small></div></div><div class="lp-library-actions">${actions}</div></article>`;
       }).join('');
     }());
   </script>

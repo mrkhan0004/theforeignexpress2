@@ -119,7 +119,7 @@ const FE = (function(){
   function register(d){
     if(!d.name||!d.email||!d.pass)return{ok:false,msg:'Please fill all required fields'};
     if(users().some(u=>u.email===d.email.toLowerCase()))return{ok:false,msg:'This email is already registered. Please log in.'};
-    const u={id:uid(),name:d.name,email:d.email.toLowerCase(),phone:d.phone||'',pass:d.pass,country:d.country||'',band:d.band||'',target:d.target||'',plan:'free',created:Date.now()};
+    const u={id:uid(),name:d.name,email:d.email.toLowerCase(),phone:d.phone||'',pass:d.pass,country:d.country||'',band:d.band||'',target:d.target||'',plan:'free',ieltsUnlocked:false,ieltsPermissions:{collections:[],skills:[],tests:[]},created:Date.now()};
     W(K.u,users().concat(u));W(K.s,u.email);return{ok:true,user:u};
   }
   function login(email,pass){
@@ -149,11 +149,79 @@ const FE = (function(){
   function addApp(item){const a=R(K.ap,{});const e=(me()||{}).email;if(!e)return;a[e]=a[e]||[];a[e].push(Object.assign({stage:'drafting'},item));W(K.ap,a)}
   function delUser(email){W(K.u,users().filter(x=>x.email!==email));if(R(K.s,null)===email)localStorage.removeItem(K.s)}
 
-  /* ---------- IELTS PERMISSIONS, ENROLLMENT & RAZORPAY ---------- */
-  function hasIeltsAccess(email){
+  /* ---------- IELTS PERMISSIONS, GRANULAR RBAC & ENROLLMENT ---------- */
+  function inferTestMeta(testId, meta){
+    const m = meta || {};
+    const id = String(testId || '').trim();
+    let collection = m.collection || m.source || '';
+    let skill = m.skill || '';
+    if(!collection && id){
+      if(/^C\d+/i.test(id)) collection = 'cambridge';
+      else if(/^(A|ACT)/i.test(id)) collection = 'actual';
+      else collection = 'express';
+    }
+    if(!skill && id){
+      const upper = id.toUpperCase();
+      if(/-L$/.test(upper) || /^L-/.test(upper)) skill = 'li';
+      else if(/-R$/.test(upper) || /^R-/.test(upper)) skill = 'rd';
+      else if(/-W$/.test(upper) || /^W-/.test(upper)) skill = 'wr';
+      else if(/-S$/.test(upper) || /^S-/.test(upper)) skill = 'sp';
+      else if(/-F$/.test(upper) || /^F-/.test(upper)) skill = 'full';
+    }
+    return { collection, skill, id };
+  }
+
+  function getUserPermissions(email){
+    const u = email ? users().find(x=>x.email===String(email).toLowerCase()) : me();
+    if(!u || !u.ieltsUnlocked) return { unlocked:false, collections:[], skills:[], tests:[] };
+    if(!u.ieltsPermissions){
+      return { unlocked:true, collections:['express','cambridge','actual'], skills:['li','rd','wr','sp','full'], tests:[] };
+    }
+    const p = u.ieltsPermissions;
+    return {
+      unlocked:true,
+      collections:Array.isArray(p.collections)?p.collections:[],
+      skills:Array.isArray(p.skills)?p.skills:[],
+      tests:Array.isArray(p.tests)?p.tests:[]
+    };
+  }
+
+  function hasIeltsAccess(email, testId, meta){
     if(isAdmin()) return true;
-    const u = email ? users().find(x=>x.email===email.toLowerCase()) : me();
-    return !!(u && (u.ieltsUnlocked === true));
+    const u = email ? users().find(x=>x.email===String(email).toLowerCase()) : me();
+    if(!u || u.ieltsUnlocked !== true) return false;
+    const perms = getUserPermissions(u.email);
+    const hasAny = (perms.collections.length > 0 && perms.skills.length > 0) || perms.tests.length > 0;
+    if(!hasAny) return false;
+    if(!testId) return true;
+    const info = inferTestMeta(testId, meta);
+    if(info.id && perms.tests.includes(info.id)) return true;
+    if(info.collection && info.skill){
+      return perms.collections.includes(info.collection) && perms.skills.includes(info.skill);
+    }
+    if(info.collection) return perms.collections.includes(info.collection);
+    return false;
+  }
+
+  function setGranularIeltsPermission(email, enteredPass, perms){
+    const s = settings();
+    if(!enteredPass || enteredPass.trim() !== s.permissionPass){
+      return {ok:false, msg:'Invalid Permission Password! Access denied.'};
+    }
+    const U = users();
+    const i = U.findIndex(x=>x.email === String(email||'').toLowerCase());
+    if(i === -1) return {ok:false, msg:'User not found'};
+    const cleanCols = Array.isArray(perms && perms.collections) ? perms.collections : [];
+    const cleanSkills = Array.isArray(perms && perms.skills) ? perms.skills : [];
+    const cleanTests = Array.isArray(perms && perms.tests) ? perms.tests.map(t=>String(t).trim()).filter(Boolean) : [];
+    const active = (cleanCols.length > 0 && cleanSkills.length > 0) || cleanTests.length > 0;
+    U[i].ieltsUnlocked = active;
+    U[i].ieltsPermissions = { collections: cleanCols, skills: cleanSkills, tests: cleanTests };
+    U[i].ieltsUnlockedBy = active ? 'Admin (Granular)' : null;
+    U[i].ieltsUnlockedAt = active ? Date.now() : null;
+    U[i].plan = active ? 'IELTS Enrolled (Custom)' : 'free';
+    W(K.u, U);
+    return {ok:true, user: U[i]};
   }
 
   function grantIeltsPermission(email, enteredPass){
@@ -165,6 +233,7 @@ const FE = (function(){
     const i = U.findIndex(x=>x.email === email.toLowerCase());
     if(i === -1) return {ok:false, msg:'User not found'};
     U[i].ieltsUnlocked = true;
+    U[i].ieltsPermissions = { collections:['express','cambridge','actual'], skills:['li','rd','wr','sp','full'], tests:[] };
     U[i].ieltsUnlockedBy = 'Admin';
     U[i].ieltsUnlockedAt = Date.now();
     U[i].plan = 'IELTS Enrolled (Staff)';
@@ -190,6 +259,7 @@ const FE = (function(){
     const i = U.findIndex(x=>x.email === email.toLowerCase());
     if(i === -1) return {ok:false, msg:'User not found'};
     U[i].ieltsUnlocked = false;
+    U[i].ieltsPermissions = { collections:[], skills:[], tests:[] };
     U[i].ieltsUnlockedBy = null;
     U[i].ieltsUnlockedAt = null;
     U[i].plan = 'free';
@@ -492,18 +562,19 @@ const FE = (function(){
     }
   }
 
-  function renderIeltsGateHtml(){
+  function renderIeltsGateHtml(testId){
     const s = settings();
     const fee = s.ieltsFee || 1499;
     const phone = s.officeStaffPhone || s.phone;
     const wa = s.officeStaffWhatsApp || phone.replace(/\D/g,'');
     const u = me();
+    const specificNote = testId ? `Test <b>${esc(testId)}</b> is not assigned to your account.` : 'This computer-based IELTS practice suite is available to approved students only.';
     return `<div class="ielts-gate-wrapper" style="padding:48px 20px;max-width:860px;margin:30px auto;text-align:center">
       <div style="width:76px;height:76px;border-radius:50%;background:#e0effe;color:#003498;font-size:34px;display:grid;place-items:center;margin:0 auto 20px;box-shadow:0 14px 34px rgba(0,52,152,.12)">🔒</div>
-      <span class="pill" style="background:#e0effe;color:#003498;font-size:11px;font-weight:800;letter-spacing:.14em;padding:6px 14px">ACCESS RESTRICTED · STAFF PERMISSION REQUIRED</span>
-      <h2 style="font-size:clamp(30px,4vw,44px);color:var(--navy);margin:16px 0 12px;letter-spacing:-.045em">IELTS Practice Tools &amp; Mock Tests are Locked</h2>
+      <span class="pill" style="background:#e0effe;color:#003498;font-size:11px;font-weight:800;letter-spacing:.14em;padding:6px 14px">ACCESS RESTRICTED · ADMIN PERMISSION REQUIRED</span>
+      <h2 style="font-size:clamp(30px,4vw,44px);color:var(--navy);margin:16px 0 12px;letter-spacing:-.045em">${testId ? 'Test Access Not Permitted' : 'IELTS Practice Tools &amp; Mock Tests are Locked'}</h2>
       <p style="font-size:15px;line-height:1.8;color:var(--muted);max-width:640px;margin:0 auto 32px">
-        This computer-based IELTS practice suite is available to enrolled students only. To gain access, complete the online enrolment below or contact the office team for a staff permission.
+        ${specificNote} To gain access, ask the administrator to assign this module to your email ID or complete enrolment below.
       </p>
 
       <div class="grid-2" style="gap:22px;text-align:left;margin-bottom:32px">
@@ -658,7 +729,7 @@ const FE = (function(){
 
   return{settings,saveSettings,me,users,register,login,logout,requireAuth,updateProfile,isAdmin,adminLogin,adminLogout,
     leads,saveLead,updateLead,delLead,results,addResult,delResult,progress,setProgress,apps,moveApp,addApp,delUser,
-    hasIeltsAccess,grantIeltsPermission,revokeIeltsPermission,updateUser,changePermissionPass,enrollStudentByAdmin,
+    hasIeltsAccess,getUserPermissions,setGranularIeltsPermission,inferTestMeta,grantIeltsPermission,revokeIeltsPermission,updateUser,changePermissionPass,enrollStudentByAdmin,
     unlockByRazorpay,requestStaffPermission,showStaffContactModal,submitStaffRequestFromModal,promptEnrollmentDetails,
     submitEnrollPrompt,completeSimulatedPayment,startRazorpayPayment,renderIeltsGateHtml,
     chrome,DESTS,COUNTRIES,UNIS,SCHOL,STORIES,FAQS,esc,toggleMenu,
