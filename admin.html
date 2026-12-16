@@ -16,15 +16,19 @@
 const root=document.getElementById('adminRoot');
 function loginGate(){
   root.innerHTML=`<div class="auth"><div class="formcard">
-  <h3>🛡 Admin Login</h3><div class="fs">Restricted area — staff only.</div>
+  <h3>🛡 Admin Login</h3><div class="fs">Restricted area — authenticated via Python backend.</div>
+  <div class="field"><label>Backend API URL</label><input class="inp" id="aApiUrl" type="url" placeholder="http://127.0.0.1:8000" value="${FE.esc(FE.getApiUrl())}"></div>
   <div class="field"><label>Email</label><input class="inp" id="aEmail" type="email"></div>
   <div class="field"><label>Password</label><input class="inp" id="aPass" type="password"></div>
   <button class="btn btn-n btn-full" onclick="doAdminLogin()">Login to Admin Panel</button>
   </div></div>`;
 }
-function doAdminLogin(){
-  if(FE.adminLogin(document.getElementById('aEmail').value.trim(),document.getElementById('aPass').value)){FE.toast('✅ Admin access granted');panel();}
-  else FE.toast('⚠ Invalid admin credentials');
+async function doAdminLogin(){
+  const apiUrl=(document.getElementById('aApiUrl')||{}).value||'';
+  if(apiUrl.trim()) FE.setApiUrl(apiUrl.trim());
+  const r=await FE.adminLoginAsync(document.getElementById('aEmail').value.trim(),document.getElementById('aPass').value);
+  if(r.ok){FE.toast('✅ Admin access granted');panel();}
+  else FE.toast('⚠ '+(r.msg||'Invalid admin credentials'));
 }
 const STAT=['New','Contacted','Qualified','Applied','Enrolled'];
 function pill(s){const cls={'New':'p-new','Contacted':'p-con','Qualified':'p-qua','Applied':'p-app','Enrolled':'p-enr'}[s];return `<span class="pill-s ${cls}">${s}</span>`}

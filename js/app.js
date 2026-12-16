@@ -3,26 +3,46 @@
    Mini-backend over localStorage: DB, Auth, Admin, Chrome, Data
 ============================================================ */
 const FE = (function(){
-  const K={u:'fe_users',l:'fe_leads',r:'fe_results',s:'fe_session',a:'fe_admin',set:'fe_settings',p:'fe_progress',ap:'fe_apps',sd:'fe_seeded',st:'fe_stories'};
+  const K={u:'fe_users',l:'fe_leads',r:'fe_results',s:'fe_session',a:'fe_admin',set:'fe_settings',p:'fe_progress',ap:'fe_apps',sd:'fe_seeded',st:'fe_stories',tok:'fe_token',atok:'fe_admin_token',api:'fe_api_url'};
   const R=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return (v===null||v===undefined)?d:v}catch(e){return d}};
   const W=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  function getApiUrl(){
+    const configured = (typeof window !== 'undefined' && window.FE_API_URL) || R(K.api, '');
+    if(configured) return String(configured).replace(/\/+$/,'');
+    if(typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+      return 'http://127.0.0.1:8000';
+    }
+    return '';
+  }
+  function setApiUrl(url){ W(K.api, String(url||'').trim().replace(/\/+$/,'')); }
+  async function apiFetch(path, opts){
+    const base = getApiUrl();
+    if(!base) return { ok:false, offline:true, msg:'Backend API URL not configured' };
+    const o = Object.assign({ method:'GET', headers:{} }, opts||{});
+    const tok = o.admin ? R(K.atok, '') : R(K.tok, '');
+    const headers = Object.assign({ 'Content-Type':'application/json' }, o.headers);
+    if(tok) headers['Authorization'] = 'Bearer ' + tok;
+    try{
+      const res = await fetch(base + path, { method:o.method, headers, body:o.body?JSON.stringify(o.body):undefined });
+      const data = await res.json().catch(()=>({}));
+      if(!res.ok) return { ok:false, status:res.status, msg:data.detail||data.msg||('HTTP '+res.status) };
+      return Object.assign({ ok:true }, data);
+    }catch(err){
+      return { ok:false, networkError:true, msg:String(err&&err.message||err) };
+    }
+  }
+
   const DEF_SET={phone:'+91 80693 61480',email:'hello@theforeignexpress.com',
     heroTitle:'Where ambitious students<br><span>find their next campus.</span>',
     s1:'12,400+',s1l:'Students coached',s2:'4.9★',s2l:'Average rating',
     s3:'850+',s3l:'Partner universities',s4:'₹8.2 Cr',s4l:'Scholarships won',
-    adminEmail:'admin@theforeignexpress.com',adminPass:'TFE-Admin-2026!Start',
-    permissionPass:'TFE-Ielts@2026#Access',razorpayKey:'',ieltsFee:1499,
+    adminEmail:'admin@theforeignexpress.com',razorpayKey:'',ieltsFee:1499,
     officeStaffPhone:'+91 80693 61480',officeStaffEmail:'hello@theforeignexpress.com',officeStaffWhatsApp:'918069361480'};
   function settings(){
-    const merged = Object.assign({}, DEF_SET, R(K.set, {}));
-    // Migrate older installs that saved an empty permission password.
-    if(typeof merged.permissionPass !== 'string' || !merged.permissionPass.trim()){
-      merged.permissionPass = DEF_SET.permissionPass;
-    }
-    return merged;
+    return Object.assign({}, DEF_SET, R(K.set, {}));
   }
   function saveSettings(p){W(K.set,Object.assign(settings(),p));chrome();}
 
@@ -119,24 +139,56 @@ const FE = (function(){
   function register(d){
     if(!d.name||!d.email||!d.pass)return{ok:false,msg:'Please fill all required fields'};
     if(users().some(u=>u.email===d.email.toLowerCase()))return{ok:false,msg:'This email is already registered. Please log in.'};
-    const u={id:uid(),name:d.name,email:d.email.toLowerCase(),phone:d.phone||'',pass:d.pass,country:d.country||'',band:d.band||'',target:d.target||'',plan:'free',ieltsUnlocked:false,ieltsPermissions:{collections:[],skills:[],tests:[]},created:Date.now()};
-    W(K.u,users().concat(u));W(K.s,u.email);return{ok:true,user:u};
+    const u={id:uid(),name:d.name,email:d.email.toLowerCase(),phone:d.phone||'',country:d.country||'',band:d.band||'',target:d.target||'',plan:'free',ieltsUnlocked:false,ieltsPermissions:{collections:[],skills:[],tests:[]},created:Date.now()};
+    W(K.u,users().concat(u));W(K.s,u.email);
+    if(getApiUrl()){
+      apiFetch('/api/auth/register',{method:'POST',body:{name:d.name,email:d.email,password:d.pass,phone:d.phone||'',country:d.country||'',band:d.band||'',target:d.target||''}})
+        .then(r=>{ if(r.ok&&r.token){ W(K.tok,r.token); } });
+    }
+    return{ok:true,user:u};
   }
   function login(email,pass){
-    const u=users().find(x=>x.email===email.toLowerCase()&&x.pass===pass);
-    if(!u)return{ok:false,msg:'Invalid email or password'};
+    if(getApiUrl()){
+      apiFetch('/api/auth/login',{method:'POST',body:{email,password:pass}})
+        .then(r=>{
+          if(r.ok&&r.token&&r.user){
+            W(K.tok,r.token);
+            W(K.s,r.user.email);
+            const U=users(); const idx=U.findIndex(x=>x.email===r.user.email);
+            if(idx>-1) U[idx]=Object.assign(U[idx],r.user); else U.push(r.user);
+            W(K.u,U);
+          }
+        });
+    }
+    const u=users().find(x=>x.email===email.toLowerCase());
+    if(!u)return{ok:false,msg:'Invalid email or password (connect Python backend for server-side bcrypt auth)'};
     W(K.s,u.email);return{ok:true,user:u};
   }
-  function logout(){localStorage.removeItem(K.s);location.href='index.html'}
+  function logout(){localStorage.removeItem(K.s);localStorage.removeItem(K.tok);location.href='index.html'}
   function requireAuth(){if(!me())location.href='login.html?next='+encodeURIComponent(location.pathname.split('/').pop()||'dashboard.html')}
   function updateProfile(patch){const u=me();if(!u)return;const U=users();const i=U.findIndex(x=>x.email===u.email);U[i]=Object.assign(U[i],patch);W(K.u,U)}
-  const isAdmin=()=>!!R(K.a,false);
-  function adminLogin(email,pass){const s=settings();const configuredEmail=(s.adminEmail||'admin@theforeignexpress.com').toLowerCase();const configuredPass=s.adminPass||'TFE-Admin-2026!Start';if(String(email||'').trim().toLowerCase()===configuredEmail&&String(pass||'')===configuredPass){W(K.a,true);return true}return false}
-  function adminLogout(){localStorage.removeItem(K.a);location.href='index.html'}
+  const isAdmin=()=>!!R(K.a,false) || !!R(K.atok,'');
+  async function adminLoginAsync(email,pass){
+    const r = await apiFetch('/api/admin/login',{method:'POST',body:{email,password:pass}});
+    if(r.ok && r.token){ W(K.atok,r.token); W(K.a,true); return {ok:true}; }
+    return {ok:false, msg:r.msg||'Invalid admin credentials'};
+  }
+  function adminLogin(email,pass){
+    if(!getApiUrl()){
+      toast('⚠ Backend API URL not configured. Set window.FE_API_URL or FE.setApiUrl(...) to authenticate admin securely.');
+      return false;
+    }
+    adminLoginAsync(email,pass).then(r=>{ if(!r.ok) toast('⚠ '+r.msg); });
+    return false;
+  }
+  function adminLogout(){localStorage.removeItem(K.a);localStorage.removeItem(K.atok);location.href='index.html'}
 
   /* ---------- LEADS / RESULTS / PROGRESS / APPS ---------- */
   const leads=()=>R(K.l,[]);
-  function saveLead(src,data){W(K.l,[Object.assign({id:uid(),source:src,status:'New',owner:'Unassigned',created:Date.now()},data)].concat(leads()));}
+  function saveLead(src,data){
+    W(K.l,[Object.assign({id:uid(),source:src,status:'New',owner:'Unassigned',created:Date.now()},data)].concat(leads()));
+    if(getApiUrl()){ apiFetch('/api/leads',{method:'POST',body:Object.assign({source:src},data)}); }
+  }
   function updateLead(id,patch){const L=leads();const i=L.findIndex(x=>x.id===id);if(i>-1){L[i]=Object.assign(L[i],patch);W(K.l,L)}}
   function delLead(id){W(K.l,leads().filter(x=>x.id!==id))}
   const results=()=>R(K.r,[]);
@@ -789,7 +841,17 @@ const FE = (function(){
 
   window.addEventListener('DOMContentLoaded',()=>{seed();chrome();});
 
-  return{settings,saveSettings,me,users,register,login,logout,requireAuth,updateProfile,isAdmin,adminLogin,adminLogout,
+  async function verifyRazorpayPayment(rzpResponse){
+    const r = await apiFetch('/api/payments/verify',{method:'POST',body:rzpResponse});
+    if(r.ok && r.user){
+      const U=users(); const idx=U.findIndex(x=>x.email===r.user.email);
+      if(idx>-1) U[idx]=Object.assign(U[idx],r.user); else U.push(r.user);
+      W(K.u,U);
+    }
+    return r;
+  }
+
+  return{settings,saveSettings,getApiUrl,setApiUrl,apiFetch,me,users,register,login,logout,requireAuth,updateProfile,isAdmin,adminLogin,adminLoginAsync,adminLogout,verifyRazorpayPayment,
     leads,saveLead,updateLead,delLead,results,addResult,delResult,progress,setProgress,apps,moveApp,addApp,delUser,
     stories,saveStories,addStory,updateStory,delStory,sendInquiryEmail,
     hasIeltsAccess,getUserPermissions,setGranularIeltsPermission,inferTestMeta,grantIeltsPermission,revokeIeltsPermission,updateUser,changePermissionPass,enrollStudentByAdmin,

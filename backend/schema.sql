@@ -1,0 +1,73 @@
+-- The Foreign Express — Relational Schema (PostgreSQL / MySQL / SQLite compatible)
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name VARCHAR(160) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  phone VARCHAR(40) DEFAULT '',
+  password_hash VARCHAR(255) NOT NULL,
+  country VARCHAR(80) DEFAULT '',
+  band VARCHAR(32) DEFAULT '',
+  target_band VARCHAR(32) DEFAULT '',
+  plan VARCHAR(64) DEFAULT 'free',
+  created_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ielts_access (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE,
+  unlocked INTEGER NOT NULL DEFAULT 0,
+  collections_json TEXT NOT NULL DEFAULT '[]',
+  skills_json TEXT NOT NULL DEFAULT '[]',
+  tests_json TEXT NOT NULL DEFAULT '[]',
+  unlocked_by VARCHAR(120) DEFAULT NULL,
+  updated_at BIGINT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source VARCHAR(120) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  phone VARCHAR(40) DEFAULT '',
+  country VARCHAR(80) DEFAULT '',
+  band VARCHAR(32) DEFAULT '',
+  message TEXT DEFAULT '',
+  status VARCHAR(40) NOT NULL DEFAULT 'New',
+  owner VARCHAR(80) NOT NULL DEFAULT 'Unassigned',
+  created_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  razorpay_order_id VARCHAR(120) NOT NULL,
+  razorpay_payment_id VARCHAR(120) NOT NULL UNIQUE,
+  razorpay_signature VARCHAR(255) NOT NULL,
+  amount_paise INTEGER NOT NULL,
+  currency VARCHAR(12) NOT NULL DEFAULT 'INR',
+  status VARCHAR(32) NOT NULL DEFAULT 'verified',
+  verified_at BIGINT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS test_results (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER DEFAULT NULL,
+  user_email VARCHAR(190) NOT NULL,
+  test_id VARCHAR(64) NOT NULL,
+  test_name VARCHAR(200) NOT NULL,
+  band VARCHAR(24) NOT NULL,
+  detail TEXT DEFAULT '',
+  created_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS student_stories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  initials VARCHAR(8) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  result_summary VARCHAR(220) NOT NULL,
+  quote TEXT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
