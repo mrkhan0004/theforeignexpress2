@@ -1,0 +1,12 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/theforeignexpres/public_html/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -R assets $DEPLOYPATH
+    - /bin/cp -R css $DEPLOYPATH
+    - /bin/cp -R js $DEPLOYPATH
+    - /bin/cp -R pdf $DEPLOYPATH
+    - /bin/cp fevicon.png $DEPLOYPATH
+    - /bin/cp logo.png $DEPLOYPATH
+    - /usr/bin/find . -maxdepth 1 -name "*.html" -exec /bin/cp {} $DEPLOYPATH \;
