@@ -33,3 +33,5 @@ deployment:
     - /bin/cp universities.html $DEPLOYPATH
     - /bin/cp visa-support.html $DEPLOYPATH
     - /bin/cp writing-checker.html $DEPLOYPATH
+    - /bin/mkdir -p backend/tmp
+    - /bin/touch backend/tmp/restart.txt

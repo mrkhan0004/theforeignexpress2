@@ -12,8 +12,9 @@ const FE = (function(){
   function getApiUrl(){
     const configured = (typeof window !== 'undefined' && window.FE_API_URL) || R(K.api, '');
     if(configured) return String(configured).replace(/\/+$/,'');
-    if(typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
-      return 'http://127.0.0.1:8000';
+    if(typeof location !== 'undefined'){
+      if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'http://127.0.0.1:8000';
+      if(location.hostname.endsWith('theforeignexpress.in')) return location.origin + '/api';
     }
     return '';
   }
