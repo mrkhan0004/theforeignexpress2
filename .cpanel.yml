@@ -9,4 +9,27 @@ deployment:
     - /bin/cp -R pdf $DEPLOYPATH
     - /bin/cp fevicon.png $DEPLOYPATH
     - /bin/cp logo.png $DEPLOYPATH
-    - /usr/bin/find . -maxdepth 1 -name "*.html" -exec /bin/cp {} $DEPLOYPATH \;
+    - /bin/cp about.html $DEPLOYPATH
+    - /bin/cp admin.html $DEPLOYPATH
+    - /bin/cp band-predictor.html $DEPLOYPATH
+    - /bin/cp blog.html $DEPLOYPATH
+    - /bin/cp contact.html $DEPLOYPATH
+    - /bin/cp country.html $DEPLOYPATH
+    - /bin/cp dashboard.html $DEPLOYPATH
+    - /bin/cp diagnostic.html $DEPLOYPATH
+    - /bin/cp ielts.html $DEPLOYPATH
+    - /bin/cp index.html $DEPLOYPATH
+    - /bin/cp login.html $DEPLOYPATH
+    - /bin/cp pricing.html $DEPLOYPATH
+    - /bin/cp privacy.html $DEPLOYPATH
+    - /bin/cp scholarships.html $DEPLOYPATH
+    - /bin/cp speaking-ai.html $DEPLOYPATH
+    - /bin/cp stories.html $DEPLOYPATH
+    - /bin/cp study-abroad.html $DEPLOYPATH
+    - /bin/cp study-plan.html $DEPLOYPATH
+    - /bin/cp terms.html $DEPLOYPATH
+    - /bin/cp test.html $DEPLOYPATH
+    - /bin/cp tests.html $DEPLOYPATH
+    - /bin/cp universities.html $DEPLOYPATH
+    - /bin/cp visa-support.html $DEPLOYPATH
+    - /bin/cp writing-checker.html $DEPLOYPATH
