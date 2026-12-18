@@ -27,7 +27,7 @@ async function doAdminLogin(){
   const apiUrl=(document.getElementById('aApiUrl')||{}).value||'';
   if(apiUrl.trim()) FE.setApiUrl(apiUrl.trim());
   const r=await FE.adminLoginAsync(document.getElementById('aEmail').value.trim(),document.getElementById('aPass').value);
-  if(r.ok){FE.toast('✅ Admin access granted');panel();}
+  if(r.ok){await FE.syncAdminData();FE.toast('✅ Admin access granted');panel();}
   else FE.toast('⚠ '+(r.msg||'Invalid admin credentials'));
 }
 const STAT=['New','Contacted','Qualified','Applied','Enrolled'];
@@ -322,13 +322,13 @@ function presetGranular(mode){
   else { cols.forEach(c=>c.checked=false); skills.forEach(s=>c.checked=false); const ti=document.getElementById('grTestsInput'); if(ti) ti.value=''; }
 }
 
-function doSaveGranular(email){
+async function doSaveGranular(email){
   const pass = (document.getElementById('grantPassInput')||{}).value;
   const collections = Array.from(document.querySelectorAll('.gr-col:checked')).map(c=>c.value);
   const skills = Array.from(document.querySelectorAll('.gr-skill:checked')).map(s=>s.value);
   const testsRaw = (document.getElementById('grTestsInput')||{}).value || '';
   const tests = testsRaw.split(',').map(x=>x.trim()).filter(Boolean);
-  const res = FE.setGranularIeltsPermission(email, pass, { collections, skills, tests });
+  const res = await FE.setGranularIeltsPermissionAsync(email, pass, { collections, skills, tests });
   if(res.ok){
     closeAdminModal();
     FE.toast('✅ Granular IELTS permissions saved for ' + email);

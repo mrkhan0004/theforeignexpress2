@@ -27,7 +27,8 @@ const FE = (function(){
     const headers = Object.assign({ 'Content-Type':'application/json' }, o.headers);
     if(tok) headers['Authorization'] = 'Bearer ' + tok;
     try{
-      const res = await fetch(base + path, { method:o.method, headers, body:o.body?JSON.stringify(o.body):undefined });
+      const cleanPath = (base.endsWith('/api') && path.startsWith('/api/')) ? path.slice(4) : path;
+      const res = await fetch(base + cleanPath, { method:o.method, headers, body:o.body?JSON.stringify(o.body):undefined });
       const data = await res.json().catch(()=>({}));
       if(!res.ok) return { ok:false, status:res.status, msg:data.detail||data.msg||('HTTP '+res.status) };
       return Object.assign({ ok:true }, data);
@@ -842,6 +843,60 @@ const FE = (function(){
 
   window.addEventListener('DOMContentLoaded',()=>{seed();chrome();});
 
+  async function registerAsync(d){
+    if(!d.name||!d.email||!d.pass)return{ok:false,msg:'Please fill all required fields'};
+    if(getApiUrl()){
+      const r=await apiFetch('/api/auth/register',{method:'POST',body:{name:d.name,email:d.email,password:d.pass,phone:d.phone||'',country:d.country||'',band:d.band||'',target:d.target||''}});
+      if(!r.ok) return {ok:false,msg:r.msg||'Registration failed'};
+      if(r.token) W(K.tok,r.token);
+      if(r.user){
+        W(K.s,r.user.email);
+        const U=users(); const idx=U.findIndex(x=>x.email===r.user.email);
+        if(idx>-1) U[idx]=r.user; else U.push(r.user);
+        W(K.u,U);
+      }
+      return {ok:true,user:r.user};
+    }
+    return register(d);
+  }
+  async function loginAsync(email,pass){
+    if(getApiUrl()){
+      const r=await apiFetch('/api/auth/login',{method:'POST',body:{email,password:pass}});
+      if(!r.ok) return {ok:false,msg:r.msg||'Invalid email or password'};
+      if(r.token) W(K.tok,r.token);
+      if(r.user){
+        W(K.s,r.user.email);
+        const U=users(); const idx=U.findIndex(x=>x.email===r.user.email);
+        if(idx>-1) U[idx]=Object.assign(U[idx],r.user); else U.push(r.user);
+        W(K.u,U);
+      }
+      return {ok:true,user:r.user};
+    }
+    return login(email,pass);
+  }
+  async function syncAdminData(){
+    if(!getApiUrl() || !isAdmin()) return false;
+    const [uRes, lRes] = await Promise.all([
+      apiFetch('/api/admin/users',{admin:true}),
+      apiFetch('/api/admin/leads',{admin:true})
+    ]);
+    if(uRes.ok && Array.isArray(uRes.users)) W(K.u,uRes.users);
+    if(lRes.ok && Array.isArray(lRes.leads)) W(K.l,lRes.leads);
+    return true;
+  }
+  async function setGranularIeltsPermissionAsync(email, enteredPass, perms){
+    if(getApiUrl()){
+      const r=await apiFetch('/api/admin/access',{method:'POST',admin:true,body:{email,permission_password:enteredPass,collections:(perms&&perms.collections)||[],skills:(perms&&perms.skills)||[],tests:(perms&&perms.tests)||[]}});
+      if(!r.ok) return {ok:false,msg:r.msg||'Permission update failed'};
+      if(r.user){
+        const U=users(); const idx=U.findIndex(x=>x.email===r.user.email);
+        if(idx>-1) U[idx]=Object.assign(U[idx],r.user); else U.push(r.user);
+        W(K.u,U);
+      }
+      return {ok:true,user:r.user};
+    }
+    return setGranularIeltsPermission(email, enteredPass, perms);
+  }
   async function verifyRazorpayPayment(rzpResponse){
     const r = await apiFetch('/api/payments/verify',{method:'POST',body:rzpResponse});
     if(r.ok && r.user){
@@ -852,7 +907,7 @@ const FE = (function(){
     return r;
   }
 
-  return{settings,saveSettings,getApiUrl,setApiUrl,apiFetch,me,users,register,login,logout,requireAuth,updateProfile,isAdmin,adminLogin,adminLoginAsync,adminLogout,verifyRazorpayPayment,
+  return{settings,saveSettings,getApiUrl,setApiUrl,apiFetch,me,users,register,registerAsync,login,loginAsync,logout,requireAuth,updateProfile,isAdmin,adminLogin,adminLoginAsync,adminLogout,syncAdminData,setGranularIeltsPermissionAsync,verifyRazorpayPayment,
     leads,saveLead,updateLead,delLead,results,addResult,delResult,progress,setProgress,apps,moveApp,addApp,delUser,
     stories,saveStories,addStory,updateStory,delStory,sendInquiryEmail,
     hasIeltsAccess,getUserPermissions,setGranularIeltsPermission,inferTestMeta,grantIeltsPermission,revokeIeltsPermission,updateUser,changePermissionPass,enrollStudentByAdmin,

@@ -34,8 +34,8 @@
 function sw(w){document.getElementById('tabLogin').classList.toggle('on',w==='l');document.getElementById('tabSign').classList.toggle('on',w==='s');
   document.getElementById('cardLogin').style.display=w==='l'?'block':'none';document.getElementById('cardSign').style.display=w==='s'?'block':'none';}
 function next(){const n=new URLSearchParams(location.search).get('next');return n?n:'dashboard.html'}
-function doLogin(){const r=FE.login(document.getElementById('liEmail').value.trim(),document.getElementById('liPass').value);
+async function doLogin(){const r=await FE.loginAsync(document.getElementById('liEmail').value.trim(),document.getElementById('liPass').value);
   if(!r.ok){FE.toast('⚠ '+r.msg);return}FE.toast('✅ Welcome back, '+r.user.name.split(' ')[0]+'!');setTimeout(()=>location.href=next(),700);}
-function doSignup(){const r=FE.register({name:document.getElementById('suName').value.trim(),email:document.getElementById('suEmail').value.trim(),pass:document.getElementById('suPass').value,phone:document.getElementById('suPhone').value,country:document.getElementById('suCountry').value,band:document.getElementById('suBand').value});
+async function doSignup(){const r=await FE.registerAsync({name:document.getElementById('suName').value.trim(),email:document.getElementById('suEmail').value.trim(),pass:document.getElementById('suPass').value,phone:document.getElementById('suPhone').value,country:document.getElementById('suCountry').value,band:document.getElementById('suBand').value});
   if(!r.ok){FE.toast('⚠ '+r.msg);return}FE.toast('✅ Account created! Opening your dashboard…');setTimeout(()=>location.href=next(),800);}
 </script></body></html>
