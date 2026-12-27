@@ -254,6 +254,8 @@ class StoryIn(BaseModel):
     quote: str
 
 
+@app.get("/")
+@app.get("/health")
 @app.get("/api/health")
 def health():
     return {"ok": True, "service": "theforeignexpress-api"}
